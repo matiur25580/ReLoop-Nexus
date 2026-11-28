@@ -8,7 +8,7 @@ import { Supplier } from '../models/Supplier.js';
 import { Facility } from '../models/Facility.js';
 import { RegistryAuditEvent } from '../models/RegistryAuditEvent.js';
 
-const supplierInput = z.object({
+export const supplierInput = z.object({
   supplierCode: z.string().trim().min(2).max(40).regex(/^[a-zA-Z0-9_-]+$/),
   name: z.string().trim().min(2).max(160),
   legalName: z.string().trim().max(180).optional(),
@@ -21,7 +21,7 @@ const supplierInput = z.object({
   address: z.string().trim().max(500).optional(),
   notes: z.string().trim().max(2000).optional(),
 }).strict();
-const facilityInput = z.object({
+export const facilityInput = z.object({
   supplierId: z.string().refine(mongoose.isValidObjectId).optional(),
   facilityCode: z.string().trim().min(2).max(40).regex(/^[a-zA-Z0-9_-]+$/),
   name: z.string().trim().min(2).max(160),
