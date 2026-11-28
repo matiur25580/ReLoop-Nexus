@@ -7,6 +7,7 @@ import QualityWorkspace from './QualityWorkspace';
 import OperationsWorkspace from './OperationsWorkspace';
 import RecoveryWorkspace from './RecoveryWorkspace';
 import SustainabilityWorkspace from './SustainabilityWorkspace';
+import AdminWorkspace from './AdminWorkspace';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1';
 type User = { id: string; email: string; fullName: string };
@@ -151,6 +152,7 @@ export default function App() {
             <OperationsWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
             <RecoveryWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
             <SustainabilityWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <AdminWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} canManage={['owner','admin'].includes(selectedOrganization.role)} />
           </section>
         ) : (
           <section className="org-section">
