@@ -14,7 +14,7 @@ const objectId = z.string().refine(mongoose.isValidObjectId, 'A valid object ID 
 const eventTypes = ['manufactured','assembled','quality-approved','dispatched','received','repair-opened','repair-completed','refurbished','retired','recycled','custody-transferred'] as const;
 const phases = ['untracked','manufactured','assembled','quality-approved','in-transit','in-use','under-repair','refurbished','retired','recycled'] as const;
 type Phase = typeof phases[number];
-const nextPhase: Record<typeof eventTypes[number], (current: Phase) => Phase | null> = {
+export const resolveNextPhase: Record<typeof eventTypes[number], (current: Phase) => Phase | null> = {
   manufactured: (p) => p === 'untracked' ? 'manufactured' : null,
   assembled: (p) => p === 'manufactured' ? 'assembled' : null,
   'quality-approved': (p) => p === 'assembled' ? 'quality-approved' : null,
@@ -115,7 +115,7 @@ router.post('/products/:productId/events', requireOrganizationPermission('produc
   const previous = await ProductLifecycleEvent.findOne({ organizationId, productId: product._id })
     .sort({ occurredAt: -1, _id: -1 }).lean();
   const phaseBefore = (previous?.phaseAfter ?? 'untracked') as Phase;
-  const phaseAfter = nextPhase[input.eventType](phaseBefore);
+  const phaseAfter = resolveNextPhase[input.eventType](phaseBefore);
   if (!phaseAfter) throw new HttpError(409, 'INVALID_LIFECYCLE_TRANSITION', `Event "${input.eventType}" is not valid while the product is in phase "${phaseBefore}".`);
   const occurredAt = input.occurredAt ? new Date(input.occurredAt) : new Date();
   if (previous && occurredAt < previous.occurredAt) {
