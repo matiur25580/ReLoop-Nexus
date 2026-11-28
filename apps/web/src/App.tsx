@@ -115,7 +115,7 @@ export default function App() {
       });
       if (!response.ok) throw new Error(await readError(response));
       const data = await response.json() as { organization: Organization };
-      setSelectedOrganization(data.organization);
+      setSelectedOrganization({ ...data.organization, role: organization.role });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to open workspace.');
     }
