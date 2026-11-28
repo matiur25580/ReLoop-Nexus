@@ -89,3 +89,17 @@ footer { display: flex; justify-content: space-between; padding: 28px 0 40px; fo
 .registry-actions .text-button { padding:7px; }
 .registry-notice { color:var(--accent); font-size:12px; }
 @media(max-width:650px) { .registry-heading,.registry-card { align-items:flex-start; flex-direction:column; } .registry-actions { width:100%; justify-content:flex-start; } .registry-toolbar { align-items:stretch; flex-direction:column; } .registry-toolbar input { width:100%; } }
+
+/* Milestone 5 — append-only product lifecycle and genealogy */
+.lifecycle-product-select { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:12px; }
+.lifecycle-product-select select, .lifecycle-form select { border:1px solid var(--line); border-radius:8px; background:#18352b; color:#e8eee8; padding:10px 12px; font:13px 'DM Sans',sans-serif; }
+.lifecycle-form { align-items:end; }
+.lifecycle-form button:disabled { opacity:.6; cursor:wait; }
+.lifecycle-timeline { position:relative; display:grid; gap:0; margin:24px 0 8px 8px; padding-left:24px; border-left:1px solid rgba(185,237,134,.35); }
+.lifecycle-event { position:relative; padding:0 0 26px 12px; }
+.lifecycle-dot { position:absolute; left:-30px; top:4px; width:11px; height:11px; border:2px solid var(--accent); border-radius:50%; background:#10251f; box-shadow:0 0 0 4px rgba(185,237,134,.08); }
+.lifecycle-event-head { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+.lifecycle-event-head strong { color:#e8eee8; text-transform:capitalize; font:600 14px Manrope,sans-serif; }
+.lifecycle-event-head time { color:var(--muted); font:10px 'DM Mono',monospace; }
+.lifecycle-event p { margin:6px 0; }
+@media(max-width:650px) { .lifecycle-product-select { align-items:stretch; flex-direction:column; width:100%; } .lifecycle-product-select select { width:100%; } .lifecycle-event-head { align-items:flex-start; flex-direction:column; gap:5px; } }
