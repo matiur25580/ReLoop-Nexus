@@ -28,6 +28,7 @@ const recoveryCaseSchema = new Schema({
 
 recoveryCaseSchema.index({ organizationId: 1, recoveryCode: 1 }, { unique: true });
 recoveryCaseSchema.index({ organizationId: 1, status: 1, updatedAt: -1 });
+recoveryCaseSchema.index({ organizationId: 1, status: 1, recoveredAt: -1 });
 recoveryCaseSchema.index({ organizationId: 1, productId: 1, createdAt: -1 });
 recoveryCaseSchema.index({ organizationId: 1, sourceOperationId: 1 });
 
