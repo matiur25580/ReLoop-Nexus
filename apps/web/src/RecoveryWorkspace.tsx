@@ -29,6 +29,7 @@ export default function RecoveryWorkspace({ organizationId, accessToken }: { org
   const [reason, setReason] = useState('');
   const [lines, setLines] = useState<RecoveryMaterial[]>([{ materialId: '', quantity: '1', recoveryRoute: 'recycle', qualityGrade: 'ungraded', contaminationStatus: 'not-assessed', notes: '' }]);
   const [nextStatus, setNextStatus] = useState('');
+  const [lineAssessments, setLineAssessments] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -89,6 +90,19 @@ export default function RecoveryWorkspace({ organizationId, accessToken }: { org
     finally { setBusy(false); }
   };
 
+  const assessMaterial = async (lineId: string, contaminationStatus: string) => {
+    if (!selected) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await api(`${root}/${selected._id}/materials/${lineId}`, accessToken, { method: 'PATCH', body: JSON.stringify({ contaminationStatus }) });
+      const data = await api<{ recovery: Recovery; events: Event[] }>(`${root}/${selected._id}`, accessToken);
+      setSelected(data.recovery); setEvents(data.events);
+      setNotice('Material assessment updated and recorded.'); setLineAssessments(current => ({ ...current, [lineId]: contaminationStatus }));
+      await load();
+    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to update material assessment.'); }
+    finally { setBusy(false); }
+  };
+
   const allowed: Record<string, string[]> = { assessment: ['approved','rejected','cancelled'], approved: ['processing','cancelled'], processing: ['completed','cancelled'] };
   return <section className="registry-section recovery-section">
     <div className="registry-heading"><div><p className="eyebrow">CIRCULARITY / RESOURCE RECOVERY</p><h2>Recovery & material circularity</h2><p className="muted">Assess returned products and record reuse, remanufacture and recycling outcomes.</p></div><span className="registry-code">{items.length} RECOVERY CASES</span></div>
@@ -125,7 +139,7 @@ export default function RecoveryWorkspace({ organizationId, accessToken }: { org
         <div className="recovery-material-list">{selected.recoveryMaterials.map(line => <div className="recovery-material-row" key={line._id}>
           <strong>{typeof line.materialId === 'string' ? line.materialId : `${line.materialId.materialCode} · ${line.materialId.name}`}</strong>
           <span>{line.quantity} {line.unitOfMeasure} · {pretty(line.recoveryRoute)}</span>
-          <span className="muted">Grade {line.qualityGrade} · {pretty(line.contaminationStatus)}</span>
+          <span className="muted">Grade {line.qualityGrade} · {pretty(line.contaminationStatus)}</span>\n          {["assessment","processing"].includes(selected.status) && <div className="recovery-line-assessment"><select aria-label="Material contamination assessment" value={lineAssessments[line._id] ?? line.contaminationStatus} onChange={e => setLineAssessments(current => ({ ...current, [line._id]: e.target.value }))}>{["not-assessed","clear","requires-treatment","contaminated"].map(value => <option key={value} value={value}>{pretty(value)}</option>)}</select><button type="button" className="text-button" disabled={busy || (lineAssessments[line._id] ?? line.contaminationStatus) === line.contaminationStatus} onClick={() => void assessMaterial(line._id, lineAssessments[line._id] ?? line.contaminationStatus)}>Save assessment</button></div>}
         </div>)}</div>
         {(allowed[selected.status] ?? []).length > 0 && <div className="operation-update"><h4>Advance recovery</h4>
           <label>Next status<select value={nextStatus} onChange={e => setNextStatus(e.target.value)}><option value="">Choose next status</option>{allowed[selected.status].map(status => <option key={status} value={status}>{pretty(status)}</option>)}</select></label>
