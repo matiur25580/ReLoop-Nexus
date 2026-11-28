@@ -44,4 +44,4 @@ For each returned product (up to 50 matching products per request):
 - Database-backed tenant-isolation and aggregation performance tests should be added before production-scale deployment.
 
 ## Operational considerations
-The aggregation is scoped by organization and completed recovery state. Production rollout should verify compound indexes against actual query plans and consider scheduled snapshots or a reporting store if event volume grows substantially. Any future carbon calculation must introduce versioned, region/time/process-specific emission factors, source citations and uncertainty ranges before showing avoided-emissions claims.
+The aggregation is scoped by organization and completed recovery state. A compound organization/status/recoveredAt index supports the completed-recovery reporting window. Production rollout should verify compound indexes against actual query plans and consider scheduled snapshots or a reporting store if event volume grows substantially. Any future carbon calculation must introduce versioned, region/time/process-specific emission factors, source citations and uncertainty ranges before showing avoided-emissions claims.
