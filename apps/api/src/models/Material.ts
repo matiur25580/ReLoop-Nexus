@@ -9,6 +9,8 @@ const materialSchema = new Schema({
   description: { type: String, trim: true, maxlength: 2000 },
   recycledContentPercent: { type: Number, min: 0, max: 100, default: 0 },
   renewableContentPercent: { type: Number, min: 0, max: 100, default: 0 },
+  recycledContentDeclared: { type: Boolean, default: false },
+  renewableContentDeclared: { type: Boolean, default: false },
   densityKgM3: { type: Number, min: 0 },
   unitOfMeasure: { type: String, enum: ['kg', 'g', 'tonne', 'litre', 'm2', 'm3', 'piece'], required: true },
   regulatoryReferences: { type: [String], default: [] },

@@ -6,6 +6,7 @@ import DigitalPassportWorkspace, { PublicPassportPage } from './DigitalPassportW
 import QualityWorkspace from './QualityWorkspace';
 import OperationsWorkspace from './OperationsWorkspace';
 import RecoveryWorkspace from './RecoveryWorkspace';
+import SustainabilityWorkspace from './SustainabilityWorkspace';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1';
 type User = { id: string; email: string; fullName: string };
@@ -150,6 +151,7 @@ export default function App() {
             <QualityWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
             <OperationsWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
             <RecoveryWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <SustainabilityWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
           </section>
         ) : (
           <section className="org-section">
