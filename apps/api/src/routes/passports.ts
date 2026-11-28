@@ -106,7 +106,7 @@ export { router as passportRouter };
 export const publicPassportRouter = Router();
 publicPassportRouter.get('/:token', asyncHandler(async (req, res) => {
   const token = req.params.token;
-  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) throw new HttpError(404, 'PASSPORT_NOT_FOUND', 'This passport is unavailable.');
+  if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{40,60}$/.test(token)) throw new HttpError(404, 'PASSPORT_NOT_FOUND', 'This passport is unavailable.');
   const passport = await DigitalProductPassport.findOne({ tokenHash: hashToken(token), status: 'published' }).select('snapshot version issuedAt').lean();
   if (!passport) throw new HttpError(404, 'PASSPORT_NOT_FOUND', 'This passport is unavailable or has been revoked.');
   res.setHeader('Cache-Control', 'no-store');
