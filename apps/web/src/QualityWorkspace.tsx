@@ -74,7 +74,7 @@ export default function QualityWorkspace({ organizationId, accessToken }: { orga
     setSelected(item); setError('');
     try {
       const data = await api<{ qualityCase: QualityCase; metrics: QualityCase['metrics']; audit: Audit[] }>(`${root}/cases/${item._id}`, accessToken);
-      setSelected({ ...data.qualityCase, metrics: data.metrics }); setAudit(data.audit);
+      setSelected({ ...data.qualityCase, ...(data.metrics ? { metrics: data.metrics } : {}) }); setAudit(data.audit);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load case history.'); }
   };
 
