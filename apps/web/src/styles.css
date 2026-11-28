@@ -196,3 +196,46 @@ footer { display: flex; justify-content: space-between; padding: 28px 0 40px; fo
 .recovery-line-assessment { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:7px; }
 .recovery-line-assessment select { border:1px solid var(--line); border-radius:7px; padding:6px 8px; color:#e8eee8; background:#18352b; font:11px 'DM Sans',sans-serif; }
 .recovery-line-assessment button { font-size:11px; }
+
+
+/* Milestone 10 — sustainability metrics and circularity intelligence */
+.sustainability-heading { align-items:flex-end; }
+.sustainability-window { display:grid; gap:7px; min-width:160px; color:var(--muted); font-size:11px; }
+.sustainability-window select, .sustainability-product-heading input { border:1px solid var(--line); border-radius:8px; padding:10px 12px; color:#e8eee8; background:#18352b; font:12px 'DM Sans',sans-serif; }
+.sustainability-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:22px 0; }
+.sustainability-metrics article { display:grid; gap:8px; min-width:0; padding:17px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.025); }
+.sustainability-metrics article span { color:var(--muted); font-size:11px; }
+.sustainability-metrics article strong { color:var(--accent); font:700 clamp(20px,2.4vw,28px) Manrope,sans-serif; overflow-wrap:anywhere; }
+.sustainability-metrics article strong em { font:500 12px 'DM Sans',sans-serif; }
+.sustainability-metrics article small, .sustainability-product-stats small { color:var(--muted); font-size:10px; line-height:1.5; }
+.sustainability-grid { display:grid; grid-template-columns:1.2fr .8fr; gap:16px; }
+.sustainability-panel { min-width:0; padding:20px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.025); }
+.sustainability-panel h3, .sustainability-product-heading h3 { margin:0 0 5px; font:600 17px Manrope,sans-serif; }
+.sustainability-panel-heading { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:18px; }
+.sustainability-bars { display:grid; gap:16px; }
+.sustainability-bar-row { display:grid; gap:7px; }
+.sustainability-bar-row > div:first-child { display:flex; justify-content:space-between; gap:12px; color:#e8eee8; font-size:12px; text-transform:capitalize; }
+.sustainability-bar-row strong { font:600 11px 'DM Mono',monospace; color:var(--accent); }
+.sustainability-track { height:8px; overflow:hidden; border-radius:99px; background:rgba(255,255,255,.07); }
+.sustainability-track i { display:block; height:100%; border-radius:99px; background:var(--accent); }
+.sustainability-category { display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-top:1px solid var(--line); color:#e8eee8; font-size:12px; text-transform:capitalize; }
+.sustainability-category strong { color:var(--accent); font:600 11px 'DM Mono',monospace; }
+.sustainability-unconverted { display:grid; gap:7px; margin-top:18px; padding:12px; border:1px solid var(--line); border-radius:9px; color:var(--muted); font-size:11px; }
+.sustainability-unconverted strong { color:#e8eee8; }
+.sustainability-product-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin:30px 0 14px; }
+.sustainability-product-heading input { width:min(100%,280px); }
+.sustainability-product-list { display:grid; gap:10px; }
+.sustainability-product { padding:17px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.025); }
+.sustainability-product-title { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.sustainability-product-title h4 { margin:5px 0 0; font:600 15px Manrope,sans-serif; }
+.sustainability-product-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:16px; }
+.sustainability-product-stats > div { display:grid; align-content:start; gap:5px; min-width:0; }
+.sustainability-product-stats span { color:var(--muted); font-size:10px; }
+.sustainability-product-stats strong { font:600 13px Manrope,sans-serif; color:#e8eee8; overflow-wrap:anywhere; }
+.sustainability-methodology { margin-top:18px; padding:14px 16px; border:1px solid var(--line); border-radius:10px; }
+.sustainability-methodology > button { padding:4px 0; color:var(--accent); }
+.sustainability-methodology-body { color:var(--muted); font-size:11px; line-height:1.7; }
+.sustainability-methodology-body strong { color:#e8eee8; }
+.sustainability-methodology-body ul { padding-left:18px; }
+@media(max-width:900px) { .sustainability-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .sustainability-grid { grid-template-columns:1fr; } .sustainability-product-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .sustainability-heading,.sustainability-product-heading { align-items:stretch; flex-direction:column; } .sustainability-window,.sustainability-product-heading input { width:100%; } .sustainability-metrics { gap:8px; } .sustainability-metrics article { padding:12px; } .sustainability-product { padding:13px; } }
