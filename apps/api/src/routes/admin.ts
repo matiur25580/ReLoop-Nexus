@@ -39,7 +39,7 @@ const integrationInputBase = z.object({
   providerType: z.enum(['erp','plm','wms','shipping','recycler','object-storage','webhook','other']),
   externalSystem: z.string().trim().max(120).optional(),
   authenticationMode: z.enum(['none','api-key-reference','oauth-reference','managed-identity','other']).default('none'),
-  secretReference: z.string().trim().min(3).max(180).regex(/^[a-zA-Z0-9_./:-]+$/).optional(),
+  secretReference: z.string().trim().min(3).max(180).regex(/^vault\/[a-zA-Z0-9_./:-]+$/).optional(),
   scopes: z.array(z.string().trim().min(1).max(80)).max(30).default([]),
   notes: z.string().trim().max(1000).optional(),
 }).strict();
@@ -60,7 +60,6 @@ const integrationUpdate = integrationUpdateBase.superRefine((value, ctx) => {
     ctx.addIssue({ code: 'custom', path: ['secretReference'], message: 'A secret reference is not valid when authentication mode is none.' });
   }
 });
-const statusInput = z.object({ status: z.enum(['planned','configured','paused','retired']) }).strict();
 const listQuery = z.object({ limit: z.coerce.number().int().min(1).max(100).default(25) });
 
 router.get('/overview', requireOrganizationPermission('organization:read'), asyncHandler(async (req, res) => {
@@ -108,13 +107,13 @@ router.get('/activity', requireOrganizationPermission('organization:read'), asyn
   const { organizationId } = organizationScope(req);
   const { limit } = listQuery.parse(req.query);
   const [registry, catalog, lifecycle, quality, operations, recovery, integrations] = await Promise.all([
-    RegistryAuditEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit).select('actorUserId entityType entityId action changedFields occurredAt').lean(),
-    CatalogAuditEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit).select('actorUserId entityType entityId action changedFields occurredAt').lean(),
-    ProductLifecycleEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit).select('actorUserId productId eventType phaseBefore phaseAfter occurredAt').lean(),
-    QualityAuditEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit).select('actorUserId qualityCaseId action occurredAt').lean(),
-    ProductOperationEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit).select('actorUserId operationId action fromStatus toStatus occurredAt').lean(),
-    RecoveryEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit).select('actorUserId recoveryCaseId action fromStatus toStatus occurredAt').lean(),
-    IntegrationAuditEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit).select('actorUserId integrationId action changedFields occurredAt').lean(),
+    RegistryAuditEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit + 1).select('actorUserId entityType entityId action changedFields occurredAt').lean(),
+    CatalogAuditEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit + 1).select('actorUserId entityType entityId action changedFields occurredAt').lean(),
+    ProductLifecycleEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit + 1).select('actorUserId productId eventType phaseBefore phaseAfter occurredAt').lean(),
+    QualityAuditEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit + 1).select('actorUserId qualityCaseId action occurredAt').lean(),
+    ProductOperationEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit + 1).select('actorUserId operationId action fromStatus toStatus occurredAt').lean(),
+    RecoveryEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit + 1).select('actorUserId recoveryCaseId action fromStatus toStatus occurredAt').lean(),
+    IntegrationAuditEvent.find({ organizationId }).sort({ occurredAt: -1, _id: -1 }).limit(limit + 1).select('actorUserId integrationId action changedFields occurredAt').lean(),
   ]);
   const events = [
     ...registry.map(e => ({ id: String(e._id), domain: 'registry', action: e.action, entityType: e.entityType, entityId: String(e.entityId), actorUserId: String(e.actorUserId), occurredAt: e.occurredAt, changedFields: e.changedFields })),
@@ -124,8 +123,9 @@ router.get('/activity', requireOrganizationPermission('organization:read'), asyn
     ...operations.map(e => ({ id: String(e._id), domain: 'operations', action: e.action, entityType: 'operation', entityId: String(e.operationId), actorUserId: String(e.actorUserId), occurredAt: e.occurredAt, fromStatus: e.fromStatus, toStatus: e.toStatus })),
     ...recovery.map(e => ({ id: String(e._id), domain: 'recovery', action: e.action, entityType: 'recovery-case', entityId: String(e.recoveryCaseId), actorUserId: String(e.actorUserId), occurredAt: e.occurredAt, fromStatus: e.fromStatus, toStatus: e.toStatus })),
     ...integrations.map(e => ({ id: String(e._id), domain: 'integrations', action: e.action, entityType: 'integration', entityId: String(e.integrationId), actorUserId: String(e.actorUserId), occurredAt: e.occurredAt, changedFields: e.changedFields })),
-  ].sort((a,b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime()).slice(0, limit);
-  res.json({ items: events, limit, hasMore: events.length === limit, note: 'Activity includes only recorded events from the supported domain audit streams.' });
+  ].sort((a,b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime());
+  const hasMore = events.length > limit;
+  res.json({ items: events.slice(0, limit), limit, hasMore, note: 'Activity includes only recorded events from the supported domain audit streams.' });
 }));
 
 router.get('/integrations', requireOrganizationPermission('organization:read'), asyncHandler(async (req, res) => {
