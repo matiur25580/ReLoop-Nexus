@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import RegistryWorkspace from './RegistryWorkspace';
+import CatalogWorkspace from './CatalogWorkspace';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1';
 type User = { id: string; email: string; fullName: string };
@@ -134,6 +135,7 @@ export default function App() {
             <p className="muted">/{selectedOrganization.slug}</p>
             <span className="role-pill">{selectedOrganization.role}</span>
             <RegistryWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <CatalogWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
           </section>
         ) : (
           <section className="org-section">

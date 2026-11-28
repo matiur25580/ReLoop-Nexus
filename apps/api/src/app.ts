@@ -8,6 +8,7 @@ import { ZodError } from 'zod';
 import { authRouter } from './routes/auth.js';
 import { organizationRouter } from './routes/organizations.js';
 import { registryRouter } from './routes/registry.js';
+import { catalogRouter } from './routes/catalog.js';
 
 const require = createRequire(import.meta.url);
 const pinoHttp = require('pino-http') as (options: { level: string }) => express.RequestHandler;
@@ -28,6 +29,7 @@ app.get('/api/v1/health', (_req, res) => {
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/organizations', organizationRouter);
 app.use('/api/v1/organizations/:organizationId', registryRouter);
+app.use('/api/v1/organizations/:organizationId/catalog', catalogRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'The requested resource was not found.' } });
