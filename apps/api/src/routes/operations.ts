@@ -160,7 +160,12 @@ router.patch('/:operationId/status', requireOrganizationPermission('product:writ
   if (input.disposition !== undefined) operation.disposition = input.disposition;
   if (input.notes !== undefined) operation.notes = input.notes;
   if (input.status === 'delivered' || input.status === 'resolved' || ['restocked','refurbished','recycled','rejected'].includes(input.status)) operation.completedAt = new Date();
-  await operation.save();
+  try {
+    await operation.save();
+  } catch (error) {
+    if (error instanceof mongoose.Error.VersionError) throw new HttpError(409, 'OPERATION_CONFLICT', 'This operation changed in another request. Reload it and retry the transition.');
+    throw error;
+  }
   await ProductOperationEvent.create({
     organizationId, operationId: operation._id, actorUserId: userId, action: 'status-changed',
     fromStatus: previousStatus, toStatus: input.status,
