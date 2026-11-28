@@ -83,7 +83,7 @@ export default function AdminWorkspace({organizationId,accessToken,canManage}:Pr
   const metrics=overview?[
     ['Active members',overview.access.activeMembers],['Suppliers',overview.registry.suppliers],['Facilities',overview.registry.facilities],['Products',overview.catalog.products],
     ['Materials',overview.catalog.materials],['Components',overview.catalog.components],['Published passports',overview.traceability.publishedPassports],['Lifecycle events',overview.traceability.lifecycleEvents],
-    ['Quality cases',overview.assurance.qualityCases],['Operations',overview.operations.total],['Recovery cases',overview.recovery.total],['Integration registrations',overview.integrations.activeRegistrations],
+    ['Quality cases',overview.assurance.qualityCases],['Operations',overview.operations.total],['Recovery cases',overview.recovery.total],['Integration registrations',overview.integrations.registrations],
   ] as Array<[string,number]>:[];
   return <section className="registry-section admin-workspace">
     <div className="registry-heading"><div><p className="eyebrow">GOVERNANCE / ANALYTICS / CONNECTIVITY</p><h2>Enterprise analytics & administration</h2><p className="muted">Organization-wide operational inventory, recorded activity and integration governance.</p></div><button className="registry-primary" onClick={()=>void load()} disabled={loading}>Refresh data</button></div>
