@@ -4,6 +4,7 @@ import express, { type ErrorRequestHandler } from 'express';
 import helmet from 'helmet';
 import { createRequire } from 'node:module';
 import { env } from './config/env.js';
+import { ZodError } from 'zod';
 import { authRouter } from './routes/auth.js';
 import { organizationRouter } from './routes/organizations.js';
 
@@ -31,10 +32,15 @@ app.use((_req, res) => {
 });
 
 const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
+  if (error instanceof ZodError) {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'The request contains invalid fields.', details: error.flatten().fieldErrors } });
+    return;
+  }
   const candidate = error as { status?: number; code?: string; message?: string };
-  const status = typeof candidate.status === 'number' ? candidate.status : 500;
-  const code = candidate.code ?? (status === 500 ? 'INTERNAL_SERVER_ERROR' : 'REQUEST_ERROR');
-  const message = status >= 500 && env.NODE_ENV === 'production'
+  const duplicateKey = (error as { code?: number }).code === 11000;
+  const status = duplicateKey ? 409 : typeof candidate.status === 'number' ? candidate.status : 500;
+  const code = duplicateKey ? 'RESOURCE_ALREADY_EXISTS' : candidate.code ?? (status === 500 ? 'INTERNAL_SERVER_ERROR' : 'REQUEST_ERROR');
+  const message = duplicateKey ? 'A record with one of these unique values already exists.' : status >= 500 && env.NODE_ENV === 'production'
     ? 'An unexpected error occurred.'
     : candidate.message ?? String(error);
   res.status(status).json({ error: { code, message } });
