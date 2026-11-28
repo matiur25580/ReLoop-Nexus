@@ -98,7 +98,7 @@ router.get('/overview', requireOrganizationPermission('organization:read'), asyn
     assurance: { qualityCases, qualityByStatus: toMap(qualityByStatus) },
     operations: { total: operations, byType: toMap(operationsByType) },
     recovery: { total: recoveryCases, byStatus: toMap(recoveryByStatus) },
-    integrations: { activeRegistrations: integrations },
+    integrations: { registrations: integrations },
     dataBoundary: 'Operational counts are derived from current tenant records; this overview is not an external-system health check or a compliance attestation.',
   });
 }));
