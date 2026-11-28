@@ -47,7 +47,7 @@ const querySchema = z.object({
   order: z.enum(['asc', 'desc']).default('desc'),
 });
 
-const escapeRegex = (value: string) => [...value].map((char) => '.*+?^${}()|[]\\\\'.includes(char) ? '\\\\' + char : char).join('');
+const escapeRegex = (value: string) => [...value].map((char) => '.*+?^${}()|[]\\'.includes(char) ? '\\' + char : char).join('');
 const scope = (req: Express.Request) => {
   const organizationId = req.organizationContext?.organizationId;
   const userId = req.auth?.userId;
