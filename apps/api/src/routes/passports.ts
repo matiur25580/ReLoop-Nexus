@@ -90,10 +90,11 @@ router.post('/publish', requireOrganizationPermission('product:write'), asyncHan
 }));
 
 router.post('/:passportId/revoke', requireOrganizationPermission('product:write'), asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.passportId)) throw new HttpError(400, 'INVALID_PASSPORT_ID', 'A valid passport ID is required.');
+  const passportId = Array.isArray(req.params.passportId) ? req.params.passportId[0] : req.params.passportId;
+  if (!passportId || !mongoose.isValidObjectId(passportId)) throw new HttpError(400, 'INVALID_PASSPORT_ID', 'A valid passport ID is required.');
   const { organizationId, userId } = context(req);
   const passport = await DigitalProductPassport.findOneAndUpdate(
-    { _id: req.params.passportId, organizationId, status: 'published' },
+    { _id: passportId, organizationId, status: 'published' },
     { $set: { status: 'revoked', revokedAt: new Date(), revokedBy: userId } },
     { new: true },
   ).select('-tokenHash -snapshot').lean();
@@ -105,8 +106,8 @@ export { router as passportRouter };
 
 export const publicPassportRouter = Router();
 publicPassportRouter.get('/:token', asyncHandler(async (req, res) => {
-  const token = req.params.token;
-  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) throw new HttpError(404, 'PASSPORT_NOT_FOUND', 'This passport is unavailable.');
+  const token = Array.isArray(req.params.token) ? req.params.token[0] : req.params.token;
+  if (!token || !/^[A-Za-z0-9_-]{40,60}$/.test(token)) throw new HttpError(404, 'PASSPORT_NOT_FOUND', 'This passport is unavailable.');
   const passport = await DigitalProductPassport.findOne({ tokenHash: hashToken(token), status: 'published' }).select('snapshot version issuedAt').lean();
   if (!passport) throw new HttpError(404, 'PASSPORT_NOT_FOUND', 'This passport is unavailable or has been revoked.');
   res.setHeader('Cache-Control', 'no-store');
