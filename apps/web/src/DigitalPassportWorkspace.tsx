@@ -71,7 +71,7 @@ export default function DigitalPassportWorkspace({ organizationId, accessToken }
     </div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="registry-notice" role="status">{notice}</p>}
-    {issuedToken && <div className="passport-token"><strong>One-time public token</strong><code>{issuedToken}</code><p className="muted">Verification API: {API_BASE}/public/passports/{issuedToken}</p></div>}
+    {issuedToken && <div className="passport-token"><strong>One-time public token</strong><code>{issuedToken}</code><p className="muted">Public page: {window.location.origin}/passport/{issuedToken} · API: {API_BASE}/public/passports/{issuedToken}</p></div>}
     {loading ? <p className="muted">Loading passport records…</p> : <div className="registry-list">
       {!passports.length && <p className="muted">No passports have been published for this organization.</p>}
       {passports.map(item => <article className="registry-card" key={item._id}>
