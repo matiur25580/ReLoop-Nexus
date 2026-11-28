@@ -35,8 +35,8 @@ describe('recovery circularity metrics', () => {
 describe('product material composition estimates', () => {
   it('calculates mass-weighted content percentages and coverage', () => {
     const result = calculateProductComposition([
-      { quantity: 2, unitOfMeasure: 'piece', component: { massGrams: 100, material: { recycledContentPercent: 50, renewableContentPercent: 10 } } },
-      { quantity: 1, unitOfMeasure: 'piece', component: { massGrams: 200, material: { recycledContentPercent: 25, renewableContentPercent: 40 } } },
+      { quantity: 2, unitOfMeasure: 'piece', component: { massGrams: 100, material: { recycledContentPercent: 50, renewableContentPercent: 10, recycledContentDeclared: true, renewableContentDeclared: true } } },
+      { quantity: 1, unitOfMeasure: 'piece', component: { massGrams: 200, material: { recycledContentPercent: 25, renewableContentPercent: 40, recycledContentDeclared: true, renewableContentDeclared: true } } },
     ]);
     expect(result.knownBillOfMaterialsMassGrams).toBe(400);
     expect(result.recycledContentEstimatePercent).toBe(37.5);
@@ -44,10 +44,20 @@ describe('product material composition estimates', () => {
     expect(result.recycledContentCoveragePercent).toBe(100);
   });
 
+  it('does not treat schema-default percentages as declared supplier data', () => {
+    const result = calculateProductComposition([
+      { quantity: 1, unitOfMeasure: 'piece', component: { massGrams: 250, material: { recycledContentPercent: 0, renewableContentPercent: 0, recycledContentDeclared: false, renewableContentDeclared: false } } },
+    ]);
+    expect(result.knownBillOfMaterialsMassGrams).toBe(250);
+    expect(result.recycledContentEstimatePercent).toBeNull();
+    expect(result.recycledContentCoveragePercent).toBe(0);
+    expect(result.renewableContentEstimatePercent).toBeNull();
+  });
+
   it('excludes components without known mass or non-piece BOM units from the estimate', () => {
     const result = calculateProductComposition([
-      { quantity: 2, unitOfMeasure: 'kg', component: { massGrams: 100, material: { recycledContentPercent: 80 } } },
-      { quantity: 1, unitOfMeasure: 'piece', component: { material: { recycledContentPercent: 50 } } },
+      { quantity: 2, unitOfMeasure: 'kg', component: { massGrams: 100, material: { recycledContentPercent: 80, recycledContentDeclared: true } } },
+      { quantity: 1, unitOfMeasure: 'piece', component: { material: { recycledContentPercent: 50, recycledContentDeclared: true } } },
     ]);
     expect(result.knownBillOfMaterialsMassGrams).toBe(0);
     expect(result.recycledContentEstimatePercent).toBeNull();
