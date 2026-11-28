@@ -10,7 +10,7 @@ type Overview = {
   assurance: { qualityCases: number; qualityByStatus: Record<string,number> };
   operations: { total: number; byType: Record<string,number> };
   recovery: { total: number; byStatus: Record<string,number> };
-  integrations: { activeRegistrations: number };
+  integrations: { registrations: number };
   dataBoundary: string;
 };
 type Activity = { id:string; domain:string; action:string; entityType:string; entityId:string; actorUserId:string; occurredAt:string; changedFields?:string[]; fromStatus?:string; toStatus?:string; phaseBefore?:string; phaseAfter?:string };
