@@ -116,7 +116,7 @@ export default function App() {
     }
   };
 
-  const publicPassportMatch = window.location.pathname.match(/^\\/passport\\/([^/]+)$/);
+  const publicPassportMatch = window.location.pathname.match(/^\/passport\/([^/]+)$/);
   if (publicPassportMatch) return <PublicPassportPage token={decodeURIComponent(publicPassportMatch[1])} />;
 
   if (booting) return <main className="auth-shell"><div className="auth-card"><span className="brand-mark">R</span><p className="muted">Restoring your secure session…</p></div></main>;
