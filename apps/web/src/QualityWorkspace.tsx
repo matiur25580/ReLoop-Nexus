@@ -97,7 +97,7 @@ export default function QualityWorkspace({ organizationId, accessToken }: { orga
       await api(`${root}/cases/${selected._id}/status`, accessToken, { method: 'PATCH', body: JSON.stringify({ status }) });
       setNotice(`Case moved to ${label(status)}.`); await load();
       const data = await api<{ qualityCase: QualityCase; metrics: QualityCase['metrics']; audit: Audit[] }>(`${root}/cases/${selected._id}`, accessToken);
-      setSelected({ ...data.qualityCase, metrics: data.metrics }); setAudit(data.audit);
+      setSelected({ ...data.qualityCase, ...(data.metrics ? { metrics: data.metrics } : {}) }); setAudit(data.audit);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to update case status.'); }
     finally { setBusy(false); }
   };
@@ -109,7 +109,7 @@ export default function QualityWorkspace({ organizationId, accessToken }: { orga
       await api(`${root}/cases/${selected._id}/criteria`, accessToken, { method: 'PATCH', body: JSON.stringify({ criteria }) });
       setNotice('Assessment criteria saved.'); await load();
       const data = await api<{ qualityCase: QualityCase; metrics: QualityCase['metrics']; audit: Audit[] }>(`${root}/cases/${selected._id}`, accessToken);
-      setSelected({ ...data.qualityCase, metrics: data.metrics }); setAudit(data.audit);
+      setSelected({ ...data.qualityCase, ...(data.metrics ? { metrics: data.metrics } : {}) }); setAudit(data.audit);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save criteria.'); }
     finally { setBusy(false); }
   };
@@ -124,7 +124,7 @@ export default function QualityWorkspace({ organizationId, accessToken }: { orga
       setEvidenceReference(''); setEvidenceFileName(''); setEvidenceHash('');
       setNotice('Evidence reference recorded as unverified metadata.'); await load();
       const data = await api<{ qualityCase: QualityCase; metrics: QualityCase['metrics']; audit: Audit[] }>(`${root}/cases/${selected._id}`, accessToken);
-      setSelected({ ...data.qualityCase, metrics: data.metrics }); setAudit(data.audit);
+      setSelected({ ...data.qualityCase, ...(data.metrics ? { metrics: data.metrics } : {}) }); setAudit(data.audit);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to add evidence reference.'); }
     finally { setBusy(false); }
   };
