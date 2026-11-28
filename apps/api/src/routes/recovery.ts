@@ -170,7 +170,9 @@ router.patch('/:recoveryId/materials/:lineId', requireOrganizationPermission('pr
   const recovery = await RecoveryCase.findOne({ _id: req.params.recoveryId, organizationId });
   if (!recovery) throw new HttpError(404, 'RECOVERY_NOT_FOUND', 'The recovery case was not found.');
   if (!['assessment','processing'].includes(recovery.status)) throw new HttpError(409, 'RECOVERY_NOT_EDITABLE', 'Material assessments can only change during assessment or processing.');
-  const line = recovery.recoveryMaterials.id(req.params.lineId);
+  const lineId = req.params.lineId;
+  if (typeof lineId !== 'string') throw new HttpError(400, 'INVALID_RECOVERY_REFERENCE', 'A valid recovery material line ID is required.');
+  const line = recovery.recoveryMaterials.id(lineId);
   if (!line) throw new HttpError(404, 'RECOVERY_MATERIAL_NOT_FOUND', 'The recovered material line was not found.');
   line.contaminationStatus = input.contaminationStatus;
   if (input.qualityGrade !== undefined) line.qualityGrade = input.qualityGrade;
