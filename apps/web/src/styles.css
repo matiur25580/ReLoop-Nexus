@@ -64,3 +64,28 @@ footer { display: flex; justify-content: space-between; padding: 28px 0 40px; fo
 .org-detail h2 { margin-top: 16px; font-size: 28px; }
 @media (max-width:850px) { .auth-layout { grid-template-columns: 1fr; gap: 34px; } .auth-intro h1 { font-size: clamp(40px,8vw,60px); } .auth-card { max-width: 520px; width: 100%; } }
 @media (max-width:600px) { .auth-shell,.workspace-shell { width: calc(100% - 36px); } .auth-nav .nav-label { display:none; } .auth-layout { padding: 46px 0 60px; } .auth-card { padding: 22px; } .workspace-content { padding: 54px 0; } .workspace-nav .user-menu { gap: 8px; flex-direction: column; align-items: flex-end; } .workspace-heading { letter-spacing: -2px; } }
+
+/* Milestone 3 — supplier and facility registry */
+.registry-section { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 28px; }
+.registry-heading, .registry-toolbar, .registry-card, .registry-actions { display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.registry-heading h2 { margin:8px 0; font:600 25px Manrope,sans-serif; }
+.registry-primary { border:0; border-radius:8px; padding:11px 15px; background:var(--accent); color:#10251f; font:700 12px 'DM Sans',sans-serif; cursor:pointer; }
+.registry-toolbar { margin:24px 0 16px; flex-wrap:wrap; }
+.registry-toolbar input, .registry-form input, .registry-form select { border:1px solid var(--line); border-radius:8px; background:rgba(0,0,0,.16); color:#e8eee8; padding:11px 12px; font:13px 'DM Sans',sans-serif; }
+.registry-toolbar input { min-width:min(100%,280px); }
+.registry-tabs { display:flex; gap:8px; }
+.registry-tabs button { border:1px solid var(--line); border-radius:99px; background:transparent; color:var(--muted); padding:9px 14px; cursor:pointer; font:600 12px 'DM Sans',sans-serif; }
+.registry-tabs button.active { color:var(--accent); border-color:rgba(185,237,134,.5); background:rgba(185,237,134,.08); }
+.registry-tabs span { margin-left:6px; font:10px 'DM Mono',monospace; }
+.registry-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin:18px 0 22px; padding:20px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.025); }
+.registry-form label { display:flex; flex-direction:column; gap:7px; color:#d9e3dc; font-size:11px; }
+.registry-form button { align-self:end; }
+.registry-list { display:grid; gap:10px; }
+.registry-card { padding:17px 19px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.025); }
+.registry-card h3 { margin:5px 0 2px; font:600 15px Manrope,sans-serif; }
+.registry-card p { margin:3px 0 0; }
+.registry-code { color:var(--accent); font:10px 'DM Mono',monospace; letter-spacing:.8px; }
+.registry-actions { flex-wrap:wrap; }
+.registry-actions .text-button { padding:7px; }
+.registry-notice { color:var(--accent); font-size:12px; }
+@media(max-width:650px) { .registry-heading,.registry-card { align-items:flex-start; flex-direction:column; } .registry-actions { width:100%; justify-content:flex-start; } .registry-toolbar { align-items:stretch; flex-direction:column; } .registry-toolbar input { width:100%; } }
