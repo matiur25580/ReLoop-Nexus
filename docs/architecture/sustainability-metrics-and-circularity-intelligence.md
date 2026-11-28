@@ -22,7 +22,8 @@ Only recovery cases in `completed` state are included. The selected time window 
 For each returned product (up to 50 matching products per request):
 - Component mass estimate = catalogued component `massGrams` × BOM quantity.
 - Only BOM lines expressed as `piece` or `set` are included in this calculation. Other units and components with unknown mass are excluded and counted as unknown lines.
-- Recycled and renewable content percentages are weighted by component mass over lines with the corresponding declared material percentage.
+- Recycled and renewable content percentages are weighted by component mass only when the material percentage was explicitly supplied or updated through the catalog API. Schema-default zero values are not treated as supplier declarations.
+- Material records track explicit recycled/renewable declaration flags; legacy records without those flags are treated as undeclared.
 - Coverage percentages disclose how much of the known BOM mass has a declared recycled/renewable content value.
 - Product results are estimates from mutable catalog data, not product-specific laboratory measurements or verified supplier declarations.
 
