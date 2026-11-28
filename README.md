@@ -2,50 +2,99 @@
 
 **Enterprise Product Lifecycle, Digital Passport & Circular Economy Intelligence Platform**
 
-ReLoop Nexus is a multi-tenant platform for tracking products across their lifecycle—from supplier and material provenance through manufacturing, quality, distribution, service, recovery, and end-of-life. It is designed around verifiable product records, traceable events, evidence metadata, and explainable sustainability intelligence.
+ReLoop Nexus is a multi-tenant product lifecycle platform for manufacturers, suppliers, distributors, and sustainability teams. It connects supplier and facility records with material, component, and finished-product catalogs to establish a structured foundation for evidence-backed product provenance and Digital Product Passports.
 
-## Project status
+> **Project status:** Milestones 1–4 are implemented on the default branch: TypeScript MERN foundation, enterprise identity and tenant membership, supplier/facility registry, and material/component/product catalog. Product genealogy, append-only lifecycle events, public passport verification, quality/compliance evidence, and circularity workflows remain planned. This is not a production-certified compliance or sustainability system.
 
-The repository is being established incrementally. Milestone 1 creates the TypeScript MERN monorepo foundation and development infrastructure. Product, tenant, identity, and lifecycle capabilities will be introduced in later milestones rather than represented as already implemented.
+## Product goals
 
-## Planned platform capabilities
+- Maintain organization-scoped supplier, facility, material, component, and product records.
+- Connect components to material records and finished products to component bills of materials.
+- Preserve creator/updater attribution and audit events for registry/catalog changes.
+- Establish secure tenant boundaries before adding lifecycle and public-verification workflows.
+- Avoid unsupported recycled-content, carbon, compliance, or sustainability claims; data is operator-entered and not independently verified.
 
-- Organization-scoped workspaces and role-based access control
-- Supplier, facility, material, and product registries
-- Product genealogy and append-only lifecycle event history
-- Digital Product Passports with public verification boundaries
-- Quality, compliance, evidence metadata, and recall traceability
-- Repair, reuse, recycling, and circularity workflows
-- Explainable sustainability metrics and operational analytics
+## Delivered milestones
 
-## Architecture direction
+### 01 — Enterprise foundation
+- npm workspaces with React, TypeScript, Vite, Express and MongoDB/Mongoose.
+- Validated runtime configuration, health endpoint, security headers, explicit CORS and bounded request parsing.
+- Docker Compose, ESLint, Prettier, Vitest and GitHub Actions CI.
 
-- **Web:** React, TypeScript, Vite
-- **API:** Node.js, Express, TypeScript
-- **Data:** MongoDB and Mongoose
-- **Validation:** Zod at process and API boundaries
-- **Quality:** ESLint, Prettier, Vitest, and API-level tests
-- **Local infrastructure:** Docker Compose
+### 02 — Identity and multi-tenancy
+- bcrypt password hashing, short-lived access JWTs and rotating opaque refresh sessions.
+- Organization provisioning, membership roles and active-membership verification.
+- Server-derived organization context and permission-based access middleware.
+- Authenticated organization workspace and session endpoints.
 
-## Milestones
+### 03 — Supplier and facility registry
+- Tenant-scoped supplier and facility CRUD with organization-local unique codes.
+- Supplier categories, lifecycle statuses, contact/location metadata and facility coordinate validation.
+- Search, filtering, sorting and bounded pagination.
+- Cross-tenant relationship checks, soft archival and immutable registry audit events.
 
-1. Monorepo foundation, developer tooling, health endpoint, and local infrastructure
-2. Enterprise identity, organizations, memberships, and tenant isolation
-3. Supplier and facility registry
-4. Materials, components, and product catalog
-5. Product genealogy and lifecycle event ledger
-6. Digital Product Passport and controlled public verification
-7. Quality, compliance, and evidence management
-8. Distribution, service, repair, and returns
-9. Recovery, reuse, recycling, and circularity workflows
-10. Sustainability metrics and explainable intelligence
-11. Analytics, integrations, and enterprise administration
-12. Hardening, observability, documentation, and release readiness
+### 04 — Materials, components and product catalog
+- Tenant-scoped material catalog with category, grade, unit of measure and optional recycled/renewable content metadata.
+- Component registry linked to material records and optional suppliers.
+- Finished product catalog with SKU, product type, lifecycle status, supplier links and component quantity/BOM lines.
+- Strict Zod input schemas, organization-local records, catalog audit events and validation tests.
 
-## Security principles
+## Architecture
 
-Tenant identity must be derived from the authenticated server-side context, never trusted from arbitrary client-supplied organization identifiers. Evidence uploads will be integrated through a secure storage boundary; this foundation does not expose an unsafe file-upload endpoint.
+- **Web:** React, TypeScript, Vite.
+- **API:** Node.js, Express, TypeScript.
+- **Persistence:** MongoDB and Mongoose.
+- **Validation:** Zod at request boundaries.
+- **Security:** bcrypt, JWT/refresh-session rotation, active membership checks and permission middleware.
+- **Quality:** Vitest, Supertest, ESLint, Prettier and GitHub Actions.
+- **Local infrastructure:** Docker Compose.
 
-## Development
+The implementation is a modular monolith. Domain boundaries are separated by routes, models, services and documentation; microservices are intentionally deferred until there is a demonstrated scaling need.
 
-See the milestone implementation and environment examples added to the repository as the foundation is delivered. Never commit real secrets; use local environment files and the documented placeholders.
+## Local development
+
+Prerequisites: Node.js 20.11+, npm 10.2+ and Docker.
+
+```bash
+cp .env.example .env
+docker compose up -d
+npm install
+npm run dev
+```
+
+Run quality checks:
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run format:check
+```
+
+## Security and data integrity
+
+- Tenant-owned reads and writes must include the organization derived from authenticated membership.
+- Client-supplied organization identifiers are selectors only and are checked against active membership.
+- Supplier, facility, material, component and product references must resolve within the same tenant.
+- Codes are unique within an organization; updates and archival preserve audit attribution.
+- Evidence upload and public passport publication are not implemented in the current milestones.
+
+## Roadmap
+
+5. Product genealogy and append-only lifecycle event ledger.
+6. Digital Product Passport with field-level public disclosure controls.
+7. Quality, compliance and evidence metadata workflows.
+8. Distribution, service, repair and returns.
+9. Recovery, reuse, recycling and circularity workflows.
+10. Versioned, explainable sustainability metrics with provenance.
+11. Analytics, integrations and enterprise administration.
+12. Security hardening, tenant-isolation integration tests, observability and release readiness.
+
+## Production readiness boundary
+
+The repository has automated unit/API tests and CI, but MongoDB-backed cross-tenant isolation, index migration, backup/restore, retention, object-storage security, privacy review and production deployment controls must be validated before handling real supplier or product compliance data.
+
+## License
+
+License selection is deferred until distribution and contribution expectations are defined.
