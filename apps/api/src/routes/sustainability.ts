@@ -68,7 +68,7 @@ router.get('/summary', requireOrganizationPermission('product:read'), asyncHandl
         populate: {
           path: 'materialId',
           match: { organizationId: tenantId },
-          select: 'recycledContentPercent renewableContentPercent category materialCode name',
+          select: 'recycledContentPercent renewableContentPercent recycledContentDeclared renewableContentDeclared category materialCode name',
         },
       })
       .lean(),
