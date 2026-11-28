@@ -21,7 +21,7 @@ export const supplierInput = z.object({
   address: z.string().trim().max(500).optional(),
   notes: z.string().trim().max(2000).optional(),
 }).strict();
-export const facilityInput = z.object({
+const facilityInputBase = z.object({
   supplierId: z.string().refine(mongoose.isValidObjectId).optional(),
   facilityCode: z.string().trim().min(2).max(40).regex(/^[a-zA-Z0-9_-]+$/),
   name: z.string().trim().min(2).max(160),
@@ -34,9 +34,10 @@ export const facilityInput = z.object({
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),
   notes: z.string().trim().max(2000).optional(),
-}).strict().refine((v) => (v.latitude === undefined) === (v.longitude === undefined), { message: 'Latitude and longitude must be provided together.' });
+}).strict();
+export const facilityInput = facilityInputBase.refine((v) => (v.latitude === undefined) === (v.longitude === undefined), { message: 'Latitude and longitude must be provided together.' });
 const updateSupplierInput = supplierInput.partial().omit({ supplierCode: true });
-const updateFacilityInput = facilityInput.partial().omit({ facilityCode: true });
+const updateFacilityInput = facilityInputBase.partial().omit({ facilityCode: true }).refine((v) => (v.latitude === undefined) === (v.longitude === undefined), { message: 'Latitude and longitude must be provided together.' });
 const querySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
