@@ -24,7 +24,7 @@ const operationSchema = new Schema({
   notes: { type: String, trim: true, maxlength: 2000 },
   createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
   updatedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-}, { timestamps: true, strict: 'throw' });
+}, { timestamps: true, strict: 'throw', optimisticConcurrency: true });
 
 operationSchema.index({ organizationId: 1, operationCode: 1 }, { unique: true });
 operationSchema.index({ organizationId: 1, operationType: 1, status: 1, updatedAt: -1 });
