@@ -1,8 +1,11 @@
 import cors from 'cors';
 import express, { type ErrorRequestHandler } from 'express';
 import helmet from 'helmet';
-import pinoHttp from 'pino-http';
+import { createRequire } from 'node:module';
 import { env } from './config/env.js';
+const require = createRequire(import.meta.url);
+const pinoHttp = require('pino-http') as (options: { level: string }) => express.RequestHandler;
+
 export const app = express();
 app.disable('x-powered-by');
 app.use(helmet());
