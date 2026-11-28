@@ -162,7 +162,7 @@ router.patch('/integrations/:integrationId', requireOrganizationPermission('orga
   }
   Object.assign(connection, input, { updatedBy: actorUserId });
   await connection.save();
-  await IntegrationAuditEvent.create({ organizationId, integrationId: connection._id, actorUserId, action: input.status === 'paused' ? 'paused' : 'updated', changedFields: Object.keys(input) });
+  await IntegrationAuditEvent.create({ organizationId, integrationId: connection._id, actorUserId, action: input.status === 'paused' ? 'paused' : input.status === 'retired' ? 'retired' : 'updated', changedFields: Object.keys(input) });
   const { secretReference, ...safeIntegration } = connection.toObject();
   res.json({ integration: { ...safeIntegration, hasSecretReference: Boolean(secretReference) } });
 }));
