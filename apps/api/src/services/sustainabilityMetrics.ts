@@ -50,7 +50,7 @@ export function calculateProductComposition(components: Array<{
   unitOfMeasure: string;
   component: {
     massGrams?: number;
-    material?: { recycledContentPercent?: number; renewableContentPercent?: number } | null;
+    material?: { recycledContentPercent?: number; renewableContentPercent?: number; recycledContentDeclared?: boolean; renewableContentDeclared?: boolean } | null;
   } | null;
 }>) {
   let knownMassGrams = 0;
@@ -69,11 +69,11 @@ export function calculateProductComposition(components: Array<{
     const mass = component.massGrams * line.quantity;
     knownMassGrams += mass;
     const material = component.material;
-    if (material?.recycledContentPercent !== undefined) {
+    if (material?.recycledContentDeclared === true && material.recycledContentPercent !== undefined) {
       recycledWeighted += mass * material.recycledContentPercent;
       recycledCoverageGrams += mass;
     }
-    if (material?.renewableContentPercent !== undefined) {
+    if (material?.renewableContentDeclared === true && material.renewableContentPercent !== undefined) {
       renewableWeighted += mass * material.renewableContentPercent;
       renewableCoverageGrams += mass;
     }
