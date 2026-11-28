@@ -164,13 +164,15 @@ const materialAssessmentInput = z.object({
 }).strict();
 
 router.patch('/:recoveryId/materials/:lineId', requireOrganizationPermission('product:write'), asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.recoveryId) || !mongoose.isValidObjectId(req.params.lineId)) throw new HttpError(400, 'INVALID_RECOVERY_REFERENCE', 'Valid recovery and material line IDs are required.');
+  const recoveryId = Array.isArray(req.params.recoveryId) ? req.params.recoveryId[0] : req.params.recoveryId;
+  const lineId = Array.isArray(req.params.lineId) ? req.params.lineId[0] : req.params.lineId;
+  if (!recoveryId || !lineId || !mongoose.isValidObjectId(recoveryId) || !mongoose.isValidObjectId(lineId)) throw new HttpError(400, 'INVALID_RECOVERY_REFERENCE', 'Valid recovery and material line IDs are required.');
   const input = materialAssessmentInput.parse(req.body);
   const { organizationId, userId } = scope(req);
   const recovery = await RecoveryCase.findOne({ _id: recoveryId, organizationId });
   if (!recovery) throw new HttpError(404, 'RECOVERY_NOT_FOUND', 'The recovery case was not found.');
   if (!['assessment','processing'].includes(recovery.status)) throw new HttpError(409, 'RECOVERY_NOT_EDITABLE', 'Material assessments can only change during assessment or processing.');
-  const line = recovery.recoveryMaterials.id(req.params.lineId);
+  const line = recovery.recoveryMaterials.id(lineId);
   if (!line) throw new HttpError(404, 'RECOVERY_MATERIAL_NOT_FOUND', 'The recovered material line was not found.');
   line.contaminationStatus = input.contaminationStatus;
   if (input.qualityGrade !== undefined) line.qualityGrade = input.qualityGrade;
@@ -181,7 +183,7 @@ router.patch('/:recoveryId/materials/:lineId', requireOrganizationPermission('pr
     if (error instanceof mongoose.Error.VersionError) throw new HttpError(409, 'RECOVERY_CONFLICT', 'This recovery case changed in another request. Reload it and retry.');
     throw error;
   }
-  await RecoveryEvent.create({ organizationId, recoveryCaseId: recovery._id, actorUserId: userId, action: 'material-recorded', details: { lineId: req.params.lineId, contaminationStatus: input.contaminationStatus, qualityGrade: input.qualityGrade } });
+  await RecoveryEvent.create({ organizationId, recoveryCaseId: recovery._id, actorUserId: userId, action: 'material-recorded', details: { lineId, contaminationStatus: input.contaminationStatus, qualityGrade: input.qualityGrade } });
   res.json({ recovery });
 }));
 
