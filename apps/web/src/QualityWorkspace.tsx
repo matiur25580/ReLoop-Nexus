@@ -114,7 +114,7 @@ export default function QualityWorkspace({ organizationId, accessToken }: { orga
     finally { setBusy(false); }
   };
 
-  const addEvidence = async (event: React.FormEvent<HTMLFormElement>) => {
+  const addEvidence = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); if (!selected) return; setBusy(true); setError(''); setNotice('');
     try {
       await api(`${root}/cases/${selected._id}/evidence`, accessToken, { method: 'POST', body: JSON.stringify({
