@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import RegistryWorkspace from './RegistryWorkspace';
 import CatalogWorkspace from './CatalogWorkspace';
 import ProductLifecycleWorkspace from './ProductLifecycleWorkspace';
+import DigitalPassportWorkspace, { PublicPassportPage } from './DigitalPassportWorkspace';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1';
 type User = { id: string; email: string; fullName: string };
@@ -115,6 +116,9 @@ export default function App() {
     }
   };
 
+  const publicPassportMatch = window.location.pathname.match(/^\\/passport\\/([^/]+)$/);
+  if (publicPassportMatch) return <PublicPassportPage token={decodeURIComponent(publicPassportMatch[1])} />;
+
   if (booting) return <main className="auth-shell"><div className="auth-card"><span className="brand-mark">R</span><p className="muted">Restoring your secure session…</p></div></main>;
 
   if (user) return (
@@ -138,6 +142,7 @@ export default function App() {
             <RegistryWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
             <CatalogWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
             <ProductLifecycleWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <DigitalPassportWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
           </section>
         ) : (
           <section className="org-section">
