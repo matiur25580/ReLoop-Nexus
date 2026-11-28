@@ -49,10 +49,10 @@ const context = (req: Express.Request) => {
 const router = Router({ mergeParams: true });
 router.use(authenticate, requireOrganizationMembership);
 
-async function list<T>(model: any, req: Express.Request, res: any, searchable: string[], categoryField: string) {
+async function list(model: any, req: Express.Request, res: any, searchable: string[], categoryField: string, statusField = 'status') {
   const q = listQuery.parse(req.query); const { organizationId } = context(req);
   const filter: Record<string, unknown> = { organizationId };
-  if (q.status) filter.status = q.status;
+  if (q.status) filter[statusField] = q.status;
   if (q.category) filter[categoryField] = q.category;
   if (q.search) filter.$or = searchable.map((field) => ({ [field]: { $regex: escapeRegex(q.search!), $options: 'i' } }));
   const [items,total] = await Promise.all([model.find(filter).sort({ [q.sort]: q.order === 'asc' ? 1 : -1, _id: 1 }).skip((q.page-1)*q.limit).limit(q.limit).lean(),model.countDocuments(filter)]);
@@ -85,7 +85,7 @@ router.post('/components', requireOrganizationPermission('product:write'), async
   await CatalogAuditEvent.create({organizationId,actorUserId:userId,entityType:'component',entityId:component._id,action:'created',changedFields:Object.keys(input)});
   res.status(201).json({component});
 }));
-router.get('/products', requireOrganizationPermission('product:read'), asyncHandler(async(req,res)=>list(Product,req,res,['name','sku','modelNumber'],'productType')));
+router.get('/products', requireOrganizationPermission('product:read'), asyncHandler(async(req,res)=>list(Product,req,res,['name','sku','modelNumber'],'productType','lifecycleStatus')));
 router.post('/products', requireOrganizationPermission('product:write'), asyncHandler(async(req,res)=>{
   const input=productInput.parse(req.body); const {organizationId,userId}=context(req);
   const componentIds=[...new Set((input.components??[]).map(x=>x.componentId))];
@@ -116,7 +116,7 @@ router.patch('/products/:productId', requireOrganizationPermission('product:writ
     const ids=[...new Set(input.supplierIds)];
     if(ids.length && await Supplier.countDocuments({_id:{$in:ids},organizationId})!==ids.length) throw new HttpError(400,'INVALID_SUPPLIER_REFERENCE','Every supplier must belong to the active organization.');
   }
-  const product=await Product.findOneAndUpdate({_id:req.params.productId,organizationId},{$set:{...input,version:1,updatedBy:userId}},{new:true,runValidators:true,strict:'throw'});
+  const product=await Product.findOneAndUpdate({_id:req.params.productId,organizationId},{$set:{...input,updatedBy:userId},$inc:{version:1}},{new:true,runValidators:true,strict:'throw'});
   if(!product) throw new HttpError(404,'PRODUCT_NOT_FOUND','The product was not found.');
   await CatalogAuditEvent.create({organizationId,actorUserId:userId,entityType:'product',entityId:product._id,action:'updated',changedFields:Object.keys(input)});
   res.json({product});
