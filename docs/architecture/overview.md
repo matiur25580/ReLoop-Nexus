@@ -1,26 +1,39 @@
 # Architecture overview
 
-## Milestone 1 boundary
+## Implemented runtime boundary
 
-This milestone establishes the delivery skeleton only. It does not yet implement authentication, tenant membership, product records, supplier records, lifecycle events, digital passports, or sustainability calculations.
+ReLoop Nexus is a TypeScript MERN modular monolith. The React/Vite web client communicates with a versioned Express API. Express validates runtime configuration, verifies access tokens and active organization membership, and uses Mongoose to persist tenant-scoped records in MongoDB. Docker Compose provides local development services.
 
-## Runtime topology
+## Identity and tenant context
 
-- React/Vite web client communicates with the versioned Express API.
-- Express validates process configuration before startup and connects to MongoDB through Mongoose.
-- MongoDB runs locally through Docker Compose with a persistent named volume.
-- API middleware provides security headers, an explicit CORS origin, bounded JSON parsing, and request logging.
+The API verifies the access token and active membership before attaching organization context to the request. Supplier, facility, material, component and product routes scope database queries to that server-derived organization. Organization identifiers in route paths are checked against the authenticated user's membership; they are not trusted as authorization by themselves.
 
-## Architectural constraints for later milestones
+## Domain modules
 
-1. Derive tenant scope from verified server-side identity and membership, never from an untrusted request body or query parameter.
-2. Keep lifecycle history append-only; corrections should be represented as compensating events with actor and timestamp metadata.
-3. Keep evidence storage behind an adapter. Persist metadata and opaque object references, not public filesystem paths.
-4. Make sustainability calculations versioned and explainable, preserving input provenance and calculation timestamps.
-5. Keep public passport verification separate from authenticated enterprise APIs and expose only explicitly approved fields.
+- Identity: users, organizations, memberships, password hashing, access tokens and refresh sessions.
+- Registry: suppliers and facilities with tenant-local codes, relationship checks, pagination and audit events.
+- Catalog: materials, components and finished products. Components reference tenant-owned materials and optional suppliers; products reference tenant-owned components and suppliers.
+- Audit: registry and catalog changes record actor, entity, action and changed fields.
 
-## Initial API
+## Architectural constraints
 
-- GET /api/v1/health — process health response.
+1. Tenant scope must always come from verified server-side identity and active membership.
+2. Cross-tenant references must be rejected before writes.
+3. Registry/catalog history must remain attributable; destructive changes use soft archival or explicit future lifecycle events.
+4. Evidence storage must remain behind a secure storage adapter. Persist metadata and opaque object references, not public filesystem paths.
+5. Public passport verification must be separated from authenticated enterprise APIs and expose only explicitly approved fields.
+6. Sustainability calculations must be versioned, explainable and preserve source provenance; operator-entered values are not independently verified claims.
 
-A later milestone will add dependency-aware readiness and operational probes.
+## Current API capabilities
+
+- Health and readiness endpoints.
+- Registration, login, refresh rotation, logout and authenticated profile/organization access.
+- Organization membership and permission middleware.
+- Supplier and facility list/create/update/archive APIs.
+- Material, component and product list/create/update/archive APIs with tenant-validated references.
+
+See the module-specific documents for route contracts, constraints and known limitations.
+
+## Verification status
+
+Unit tests cover schema validation, permissions, token behavior and registry/catalog rules; CI runs typecheck, tests and build. MongoDB-backed cross-tenant integration tests, index migration verification, backup/restore exercises and production security review remain required before real operational use.
