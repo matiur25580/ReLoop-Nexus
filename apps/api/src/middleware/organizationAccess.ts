@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import type { RequestHandler } from 'express';
 import { asyncHandler, HttpError } from '../lib/http.js';
 import { Membership } from '../models/Membership.js';
+import { Organization } from '../models/Organization.js';
 import { roleCan, type OrganizationPermission } from '../auth/permissions.js';
 
 export const requireOrganizationMembership: RequestHandler = asyncHandler(async (req, _res, next) => {
@@ -14,6 +15,9 @@ export const requireOrganizationMembership: RequestHandler = asyncHandler(async 
     userId, organizationId, status: 'active',
   }).lean();
   if (!membership) throw new HttpError(404, 'ORGANIZATION_NOT_FOUND', 'The organization is unavailable to this account.');
+
+  const organization = await Organization.findOne({ _id: organizationId, status: 'active' }).select('_id').lean();
+  if (!organization) throw new HttpError(404, 'ORGANIZATION_NOT_FOUND', 'The organization is unavailable.');
 
   req.organizationContext = {
     organizationId: String(membership.organizationId),
