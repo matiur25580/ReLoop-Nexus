@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { asyncHandler, HttpError } from '../lib/http.js';
@@ -49,7 +49,7 @@ const context = (req: Express.Request) => {
 const router = Router({ mergeParams: true });
 router.use(authenticate, requireOrganizationMembership);
 
-async function list(model: any, req: Express.Request, res: any, searchable: string[], categoryField: string, statusField = 'status') {
+async function list(model: any, req: Request, res: Response, searchable: string[], categoryField: string, statusField = 'status') {
   const q = listQuery.parse(req.query); const { organizationId } = context(req);
   const filter: Record<string, unknown> = { organizationId };
   if (q.status) filter[statusField] = q.status;
