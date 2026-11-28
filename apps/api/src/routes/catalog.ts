@@ -62,7 +62,7 @@ async function list(model: any, req: Request, res: Response, searchable: string[
 router.get('/materials', requireOrganizationPermission('product:read'), asyncHandler(async (req,res)=>list(Material,req,res,['name','materialCode','grade'],'category')));
 router.post('/materials', requireOrganizationPermission('product:write'), asyncHandler(async(req,res)=>{
   const input=materialInput.parse(req.body); const {organizationId,userId}=context(req);
-  const material=await Material.create({...input,organizationId,createdBy:userId,updatedBy:userId});
+  const material=await Material.create({...input,recycledContentDeclared:input.recycledContentPercent !== undefined,renewableContentDeclared:input.renewableContentPercent !== undefined,organizationId,createdBy:userId,updatedBy:userId});
   await CatalogAuditEvent.create({organizationId,actorUserId:userId,entityType:'material',entityId:material._id,action:'created',changedFields:Object.keys(input)});
   res.status(201).json({material});
 }));
@@ -71,7 +71,10 @@ router.patch('/materials/:materialId', requireOrganizationPermission('product:wr
   const input=materialInput.partial().omit({materialCode:true}).parse(req.body);
   if(!Object.keys(input).length) throw new HttpError(400,'EMPTY_UPDATE','At least one mutable field is required.');
   const {organizationId,userId}=context(req);
-  const material=await Material.findOneAndUpdate({_id:req.params.materialId,organizationId},{$set:{...input,updatedBy:userId}},{new:true,runValidators:true,strict:'throw'});
+  const declaredFields: Record<string, boolean> = {};
+  if (input.recycledContentPercent !== undefined) declaredFields.recycledContentDeclared = true;
+  if (input.renewableContentPercent !== undefined) declaredFields.renewableContentDeclared = true;
+  const material=await Material.findOneAndUpdate({_id:req.params.materialId,organizationId},{$set:{...input,...declaredFields,updatedBy:userId}},{new:true,runValidators:true,strict:'throw'});
   if(!material) throw new HttpError(404,'MATERIAL_NOT_FOUND','The material was not found.');
   await CatalogAuditEvent.create({organizationId,actorUserId:userId,entityType:'material',entityId:material._id,action:'updated',changedFields:Object.keys(input)});
   res.json({material});
