@@ -9,10 +9,10 @@ Connect product returns and end-of-life records to a controlled recovery assessm
 - Approved cases may enter processing or be cancelled.
 - Processing cases may complete or be cancelled.
 - Completed, rejected and cancelled are terminal states.
-- Completion is blocked while any material line remains not assessed or contaminated. Material marked `requires-treatment` can be completed only after the organization has recorded that the applicable treatment/assessment is resolved; this milestone does not certify that treatment occurred.
+- Completion is blocked until every material line is explicitly marked `clear`. Lines marked not assessed, requires treatment or contaminated block completion.
 
 ## Material recovery record
-Each case has one or more material lines:
+Each case has one or more material lines. Authorized users can update contamination/quality assessment while the case is in assessment or processing; each change is recorded in the event history:
 - Tenant-owned material catalogue reference.
 - Positive recovered quantity in the exact unit configured on the material.
 - Recovery route: reuse, remanufacture, recycle, energy recovery, disposal.
@@ -27,7 +27,7 @@ Mounted at `/api/v1/organizations/:organizationId/recovery`:
 - `GET /` — tenant-scoped list, status/route/product filtering, search, sort and pagination.
 - `POST /` — create a recovery assessment and material plan.
 - `GET /:recoveryId` — recovery detail and event history.
-- `PATCH /:recoveryId/status` — validated workflow transition.
+- `PATCH /:recoveryId/status` — validated workflow transition.\n- `PATCH /:recoveryId/materials/:lineId` — update contamination/quality assessment while the case is in assessment or processing.
 - `GET /:recoveryId/events` — chronological event history.
 
 Every endpoint requires authentication and active organization membership. Organization scope and actor identity are server-derived. Client payloads cannot set tenant, actor or initial status. Product, component, material, facility and source-return references are validated against the same organization. Existing product read/write permissions are reused.
