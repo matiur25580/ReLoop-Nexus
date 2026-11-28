@@ -51,7 +51,7 @@ const integrationInput = integrationInputBase.superRefine((value, ctx) => {
     ctx.addIssue({ code: 'custom', path: ['secretReference'], message: 'A secret reference is not valid when authentication mode is none.' });
   }
 });
-const integrationUpdateBase = integrationInputBase.partial().omit({ providerType: true }).strict();
+const integrationUpdateBase = integrationInputBase.partial().omit({ providerType: true }).extend({ status: z.enum(['planned','configured','paused','retired']).optional() }).strict();
 const integrationUpdate = integrationUpdateBase.superRefine((value, ctx) => {
   if (value.authenticationMode !== undefined && value.authenticationMode !== 'none' && !value.secretReference && !['managed-identity','other'].includes(value.authenticationMode)) {
     ctx.addIssue({ code: 'custom', path: ['secretReference'], message: 'Provide a vault reference when changing to this authentication mode.' });
