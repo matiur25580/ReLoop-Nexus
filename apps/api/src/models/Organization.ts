@@ -1,4 +1,4 @@
-import { model, models, Schema } from 'mongoose';
+import { model, Schema } from 'mongoose';
 
 const organizationSchema = new Schema({
   name: { type: String, required: true, trim: true, maxlength: 140 },
@@ -7,4 +7,4 @@ const organizationSchema = new Schema({
   status: { type: String, enum: ['active', 'suspended'], default: 'active', required: true },
 }, { timestamps: true });
 
-export const Organization = models.Organization ?? model('Organization', organizationSchema);
+export const Organization = model('Organization', organizationSchema);
