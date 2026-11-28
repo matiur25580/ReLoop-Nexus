@@ -192,3 +192,7 @@ footer { display: flex; justify-content: space-between; padding: 28px 0 40px; fo
 @media(max-width:1000px) { .recovery-line { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:850px) { .recovery-layout { grid-template-columns:1fr; } }
 @media(max-width:600px) { .recovery-line { grid-template-columns:repeat(2,minmax(0,1fr)); } .recovery-create { grid-template-columns:1fr; } .recovery-lines-head { align-items:flex-start; } }
+
+.recovery-line-assessment { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:7px; }
+.recovery-line-assessment select { border:1px solid var(--line); border-radius:7px; padding:6px 8px; color:#e8eee8; background:#18352b; font:11px 'DM Sans',sans-serif; }
+.recovery-line-assessment button { font-size:11px; }
