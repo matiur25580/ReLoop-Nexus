@@ -3,6 +3,7 @@ import RegistryWorkspace from './RegistryWorkspace';
 import CatalogWorkspace from './CatalogWorkspace';
 import ProductLifecycleWorkspace from './ProductLifecycleWorkspace';
 import DigitalPassportWorkspace, { PublicPassportPage } from './DigitalPassportWorkspace';
+import QualityWorkspace from './QualityWorkspace';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1';
 type User = { id: string; email: string; fullName: string };
@@ -144,6 +145,7 @@ export default function App() {
             <CatalogWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
             <ProductLifecycleWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
             <DigitalPassportWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <QualityWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
           </section>
         ) : (
           <section className="org-section">
