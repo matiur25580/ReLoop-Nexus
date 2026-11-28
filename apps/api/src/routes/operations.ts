@@ -114,7 +114,7 @@ router.post('/', requireOrganizationPermission('product:write'), asyncHandler(as
   if (input.facilityId && !await Facility.exists({ _id: input.facilityId, organizationId })) throw new HttpError(400, 'INVALID_FACILITY_REFERENCE', 'The facility must belong to the active organization.');
   if (input.supplierId && !await Supplier.exists({ _id: input.supplierId, organizationId })) throw new HttpError(400, 'INVALID_SUPPLIER_REFERENCE', 'The supplier must belong to the active organization.');
   const operation = await ProductOperation.create({
-    ...input, organizationId, userId, createdBy: userId, updatedBy: userId,
+    ...input, organizationId, createdBy: userId, updatedBy: userId,
     status: initialOperationStatus(input.operationType),
     facilityId: input.facilityId ?? null, supplierId: input.supplierId ?? null,
     scheduledAt: input.scheduledAt ? new Date(input.scheduledAt) : null,
