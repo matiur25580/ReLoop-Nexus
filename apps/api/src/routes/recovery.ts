@@ -140,7 +140,7 @@ router.patch('/:recoveryId/status', requireOrganizationPermission('product:write
   const recovery = await RecoveryCase.findOne({ _id: req.params.recoveryId, organizationId });
   if (!recovery) throw new HttpError(404, 'RECOVERY_NOT_FOUND', 'The recovery case was not found.');
   if (!canTransitionRecovery(recovery.status, input.status)) throw new HttpError(409, 'INVALID_RECOVERY_TRANSITION', `Cannot move recovery from ${recovery.status} to ${input.status}.`);
-  if (input.status === 'completed' && recovery.recoveryMaterials.some(item => item.contaminationStatus === 'not-assessed' || item.contaminationStatus === 'contaminated')) {
+  if (input.status === 'completed' && recovery.recoveryMaterials.some(item => item.contaminationStatus !== 'clear')) {
     throw new HttpError(409, 'MATERIAL_ASSESSMENT_REQUIRED', 'All material lines must be assessed and no line may remain contaminated before completion.');
   }
   const fromStatus = recovery.status;
@@ -154,6 +154,34 @@ router.patch('/:recoveryId/status', requireOrganizationPermission('product:write
     throw error;
   }
   await RecoveryEvent.create({ organizationId, recoveryCaseId: recovery._id, actorUserId: userId, action: 'status-changed', fromStatus, toStatus: input.status, details: { notes: input.notes } });
+  res.json({ recovery });
+}));
+
+const materialAssessmentInput = z.object({
+  contaminationStatus: z.enum(['not-assessed','clear','requires-treatment','contaminated']),
+  qualityGrade: z.enum(['A','B','C','ungraded']).optional(),
+  notes: z.string().trim().max(500).optional(),
+}).strict();
+
+router.patch('/:recoveryId/materials/:lineId', requireOrganizationPermission('product:write'), asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.recoveryId) || !mongoose.isValidObjectId(req.params.lineId)) throw new HttpError(400, 'INVALID_RECOVERY_REFERENCE', 'Valid recovery and material line IDs are required.');
+  const input = materialAssessmentInput.parse(req.body);
+  const { organizationId, userId } = scope(req);
+  const recovery = await RecoveryCase.findOne({ _id: req.params.recoveryId, organizationId });
+  if (!recovery) throw new HttpError(404, 'RECOVERY_NOT_FOUND', 'The recovery case was not found.');
+  if (!['assessment','processing'].includes(recovery.status)) throw new HttpError(409, 'RECOVERY_NOT_EDITABLE', 'Material assessments can only change during assessment or processing.');
+  const line = recovery.recoveryMaterials.id(req.params.lineId);
+  if (!line) throw new HttpError(404, 'RECOVERY_MATERIAL_NOT_FOUND', 'The recovered material line was not found.');
+  line.contaminationStatus = input.contaminationStatus;
+  if (input.qualityGrade !== undefined) line.qualityGrade = input.qualityGrade;
+  if (input.notes !== undefined) line.notes = input.notes;
+  recovery.updatedBy = userId;
+  try { await recovery.save(); }
+  catch (error) {
+    if (error instanceof mongoose.Error.VersionError) throw new HttpError(409, 'RECOVERY_CONFLICT', 'This recovery case changed in another request. Reload it and retry.');
+    throw error;
+  }
+  await RecoveryEvent.create({ organizationId, recoveryCaseId: recovery._id, actorUserId: userId, action: 'material-recorded', details: { lineId: req.params.lineId, contaminationStatus: input.contaminationStatus, qualityGrade: input.qualityGrade } });
   res.json({ recovery });
 }));
 
