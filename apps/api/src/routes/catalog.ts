@@ -12,7 +12,7 @@ import { CatalogAuditEvent } from '../models/CatalogAuditEvent.js';
 
 const code = z.string().trim().min(2).max(50).regex(/^[a-zA-Z0-9_-]+$/);
 const id = z.string().refine(mongoose.isValidObjectId);
-const materialInput = z.object({
+export const materialInput = z.object({
   materialCode: code, name: z.string().trim().min(2).max(160),
   category: z.enum(['metal','polymer','textile','glass','paper','wood','chemical','electronic','other']),
   grade: z.string().trim().max(80).optional(), description: z.string().trim().max(2000).optional(),
@@ -21,12 +21,12 @@ const materialInput = z.object({
   unitOfMeasure: z.enum(['kg','g','tonne','litre','m2','m3','piece']),
   regulatoryReferences: z.array(z.string().trim().min(1).max(120)).max(30).optional(),
 }).strict();
-const componentInput = z.object({
+export const componentInput = z.object({
   componentCode: code, name: z.string().trim().min(2).max(160), description: z.string().trim().max(2000).optional(),
   category: z.enum(['mechanical','electrical','packaging','structural','textile','chemical','other']),
   materialId: id, supplierId: id.optional(), massGrams: z.number().positive().optional(),
 }).strict();
-const productInput = z.object({
+export const productInput = z.object({
   sku: code, name: z.string().trim().min(2).max(180), description: z.string().trim().max(3000).optional(),
   productType: z.enum(['consumer','industrial','packaging','electronic','textile','other']),
   brand: z.string().trim().max(120).optional(), modelNumber: z.string().trim().max(100).optional(),
