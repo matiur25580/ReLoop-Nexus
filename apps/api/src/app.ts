@@ -14,6 +14,7 @@ import { passportRouter, publicPassportRouter } from './routes/passports.js';
 import { qualityRouter } from './routes/quality.js';
 import { operationsRouter } from './routes/operations.js';
 import { recoveryRouter } from './routes/recovery.js';
+import { sustainabilityRouter } from './routes/sustainability.js';
 
 const require = createRequire(import.meta.url);
 const pinoHttp = require('pino-http') as (options: { level: string }) => express.RequestHandler;
@@ -41,6 +42,7 @@ app.use('/api/v1/organizations/:organizationId/passports', passportRouter);
 app.use('/api/v1/organizations/:organizationId/quality', qualityRouter);
 app.use('/api/v1/organizations/:organizationId/operations', operationsRouter);
 app.use('/api/v1/organizations/:organizationId/recovery', recoveryRouter);
+app.use('/api/v1/organizations/:organizationId/sustainability', sustainabilityRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'The requested resource was not found.' } });
