@@ -38,7 +38,7 @@ All endpoints require authentication and active organization membership. Organiz
 - ProductOperation has organization-scoped unique operation codes and indexes for workflow queues, product history and tracking reference lookup.
 - ProductOperationEvent captures creation and status transitions with actor, prior/next status and timestamp. Event fields are immutable at the Mongoose schema layer; no update/delete endpoint is exposed.
 - The event ledger is application-level append-only, not tamper-proof/WORM storage.
-- Mongoose optimistic versioning is enabled on the operation document. A production rollout should additionally use atomic conditional updates and a transaction/outbox strategy so state changes and event writes cannot diverge under concurrent requests or event-write failures.
+- Mongoose optimistic concurrency is enabled on the operation document so stale concurrent saves fail rather than silently overwriting a newer state. A production rollout should additionally use a transaction/outbox strategy so state changes and event writes cannot diverge if event persistence fails.
 
 ## Explicit limitations
 - Carrier/parcel provider APIs, webhooks, proof-of-delivery documents and live tracking are not integrated.
