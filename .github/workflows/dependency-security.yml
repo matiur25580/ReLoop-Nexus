@@ -22,7 +22,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       # The repository currently has no committed lockfile. Generate a temporary
       # workspace lockfile for this run, then audit the exact resolved tree.
