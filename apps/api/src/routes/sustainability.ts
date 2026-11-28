@@ -25,6 +25,12 @@ router.get('/summary', requireOrganizationPermission('product:read'), asyncHandl
   const recoveryMatch: Record<string, unknown> = { organizationId: tenantId, status: 'completed' };
   if (since) recoveryMatch.recoveredAt = { $gte: since };
 
+  const productFilter: Record<string, unknown> = { organizationId: tenantId };
+  if (query.productSearch) {
+    const search = escapeRegex(query.productSearch);
+    productFilter.$or = [{ sku: { $regex: search, $options: 'i' } }, { name: { $regex: search, $options: 'i' } }];
+  }
+
   const [completedCaseCount, recoveredLines, productCount, products] = await Promise.all([
     RecoveryCase.countDocuments(recoveryMatch),
     RecoveryCase.aggregate([
@@ -40,11 +46,8 @@ router.get('/summary', requireOrganizationPermission('product:read'), asyncHandl
         materialCode: '$catalogMaterial.materialCode',
       } },
     ]),
-    Product.countDocuments({ organizationId: tenantId }),
-    Product.find({ organizationId: tenantId, ...(query.productSearch ? { $or: [
-      { sku: { $regex: escapeRegex(query.productSearch), $options: 'i' } },
-      { name: { $regex: escapeRegex(query.productSearch), $options: 'i' } },
-    ] } : {}) })
+    Product.countDocuments(productFilter),
+    Product.find(productFilter)
       .select('sku name productType components')
       .sort({ sku: 1 }).limit(50)
       .populate({ path: 'components.componentId', select: 'massGrams materialId componentCode name', populate: { path: 'materialId', select: 'recycledContentPercent renewableContentPercent category materialCode name' } })
