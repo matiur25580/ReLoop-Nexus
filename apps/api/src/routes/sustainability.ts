@@ -36,7 +36,18 @@ router.get('/summary', requireOrganizationPermission('product:read'), asyncHandl
     RecoveryCase.aggregate([
       { $match: recoveryMatch },
       { $unwind: '$recoveryMaterials' },
-      { $lookup: { from: Material.collection.name, localField: 'recoveryMaterials.materialId', foreignField: '_id', as: 'catalogMaterial' } },
+      { $lookup: {
+        from: Material.collection.name,
+        let: { materialId: '$recoveryMaterials.materialId' },
+        pipeline: [
+          { $match: { $expr: { $and: [
+            { $eq: ['$_id', '$materialId'] },
+            { $eq: ['$organizationId', tenantId] },
+          ] } } },
+          { $project: { category: 1 } },
+        ],
+        as: 'catalogMaterial',
+      } },
       { $unwind: { path: '$catalogMaterial', preserveNullAndEmptyArrays: true } },
       { $project: {
         quantity: '$recoveryMaterials.quantity',
@@ -50,7 +61,16 @@ router.get('/summary', requireOrganizationPermission('product:read'), asyncHandl
     Product.find(productFilter)
       .select('sku name productType components')
       .sort({ sku: 1 }).limit(50)
-      .populate({ path: 'components.componentId', select: 'massGrams materialId componentCode name', populate: { path: 'materialId', select: 'recycledContentPercent renewableContentPercent category materialCode name' } })
+      .populate({
+        path: 'components.componentId',
+        match: { organizationId: tenantId },
+        select: 'massGrams materialId componentCode name',
+        populate: {
+          path: 'materialId',
+          match: { organizationId: tenantId },
+          select: 'recycledContentPercent renewableContentPercent category materialCode name',
+        },
+      })
       .lean(),
   ]);
 
