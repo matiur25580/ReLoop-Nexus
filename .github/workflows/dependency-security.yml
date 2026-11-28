@@ -1,0 +1,49 @@
+name: Dependency Security Audit
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "fix/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Resolve dependencies and audit npm advisories
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # The repository currently has no committed lockfile. Generate a temporary
+      # workspace lockfile for this run, then audit the exact resolved tree.
+      - name: Resolve workspace dependency tree
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install resolved dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Run high-severity dependency audit
+        run: npm audit --audit-level=high
+
+      - name: Report full audit summary
+        if: always()
+        run: npm audit --json > npm-audit-report.json || true
+
+      - name: Upload npm audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit-report.json
+          if-no-files-found: warn
+          retention-days: 14
