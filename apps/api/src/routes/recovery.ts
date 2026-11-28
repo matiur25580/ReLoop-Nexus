@@ -167,7 +167,7 @@ router.patch('/:recoveryId/materials/:lineId', requireOrganizationPermission('pr
   if (!mongoose.isValidObjectId(req.params.recoveryId) || !mongoose.isValidObjectId(req.params.lineId)) throw new HttpError(400, 'INVALID_RECOVERY_REFERENCE', 'Valid recovery and material line IDs are required.');
   const input = materialAssessmentInput.parse(req.body);
   const { organizationId, userId } = scope(req);
-  const recovery = await RecoveryCase.findOne({ _id: req.params.recoveryId, organizationId });
+  const recovery = await RecoveryCase.findOne({ _id: recoveryId, organizationId });
   if (!recovery) throw new HttpError(404, 'RECOVERY_NOT_FOUND', 'The recovery case was not found.');
   if (!['assessment','processing'].includes(recovery.status)) throw new HttpError(409, 'RECOVERY_NOT_EDITABLE', 'Material assessments can only change during assessment or processing.');
   const line = recovery.recoveryMaterials.id(req.params.lineId);
