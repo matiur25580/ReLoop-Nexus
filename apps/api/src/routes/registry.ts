@@ -22,7 +22,7 @@ const supplierInput = z.object({
   notes: z.string().trim().max(2000).optional(),
 }).strict();
 const facilityInput = z.object({
-  supplierId: z.string().regex(/^[a-f\\d]{24}$/i).optional(),
+  supplierId: z.string().refine(mongoose.isValidObjectId).optional(),
   facilityCode: z.string().trim().min(2).max(40).regex(/^[a-zA-Z0-9_-]+$/),
   name: z.string().trim().min(2).max(160),
   facilityType: z.enum(['manufacturing', 'warehouse', 'distribution', 'recycling', 'repair', 'office', 'other']),
@@ -47,7 +47,7 @@ const querySchema = z.object({
   order: z.enum(['asc', 'desc']).default('desc'),
 });
 
-const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');');
 const scope = (req: Express.Request) => {
   const organizationId = req.organizationContext?.organizationId;
   const userId = req.auth?.userId;
@@ -160,4 +160,4 @@ registryRouter.delete('/facilities/:facilityId', requireOrganizationPermission('
   res.status(204).end();
 }));
 
-export const registryRouterFactory = registryRouter;
+export { registryRouter };
