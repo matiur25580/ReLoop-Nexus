@@ -7,11 +7,11 @@
 
 ## API
 All endpoints are mounted below `/api/v1/organizations/:organizationId/catalog` and require authenticated active organization membership.
-- GET/POST `/materials`; PATCH `/materials/:materialId`
-- GET/POST `/components`
+- GET/POST `/materials`; GET/PATCH/DELETE `/materials/:materialId`
+- GET/POST `/components`; GET/PATCH/DELETE `/components/:componentId`
 - GET/POST `/products`; GET/PATCH/DELETE `/products/:productId`
 
-Lists support pagination (maximum 100), bounded literal search, category/status filters, and sorting. Product deletion is a soft lifecycle transition to discontinued. BOM quantities must be positive and use an explicit unit. Supplier, material, and component references are verified against the active tenant before writes.
+Lists support pagination (maximum 100), bounded literal search, category/status filters, and sorting. Material/component deletion is a soft transition to inactive; product deletion is a soft lifecycle transition to discontinued. Product updates increment the revision marker. BOM quantities must be positive and use an explicit unit. Supplier, material, and component references are verified against the active tenant before writes.
 
 ## Security and integrity
 - Organization scope is derived from the authenticated membership middleware; no client organization ID is trusted.
