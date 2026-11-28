@@ -149,7 +149,7 @@ router.patch('/cases/:caseId/criteria', requireOrganizationPermission('product:w
   const item = await QualityCase.findOne({ _id: req.params.caseId, organizationId });
   if (!item) throw new HttpError(404, 'QUALITY_CASE_NOT_FOUND', 'The quality or compliance case was not found.');
   if (!['draft', 'in-review'].includes(item.status)) throw new HttpError(409, 'CRITERIA_LOCKED', 'Criteria can only be updated while a case is draft or in review.');
-  item.criteria = criteria as typeof item.criteria;
+  item.set('criteria', criteria);
   item.updatedBy = userId;
   await item.save();
   await QualityAuditEvent.create({ organizationId, qualityCaseId: item._id, actorUserId: userId, action: 'criteria-updated', details: { metrics: summarizeCriteria(item.criteria) } });
