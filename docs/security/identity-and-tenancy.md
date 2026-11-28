@@ -8,6 +8,7 @@
 - Refresh rotates the token: the prior session is revoked before a replacement session is issued.
 - The refresh token is delivered in an HttpOnly, SameSite=Lax cookie; production cookies are Secure.
 - Logout revokes the presented refresh session and clears the cookie.
+- Registration and login are rate-limited; authentication responses are marked no-store.
 
 ## Organizations and roles
 
