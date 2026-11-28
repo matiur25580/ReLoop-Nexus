@@ -124,7 +124,7 @@ router.post('/', requireOrganizationPermission('product:write'), asyncHandler(as
 router.get('/:recoveryId', requireOrganizationPermission('product:read'), asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.recoveryId)) throw new HttpError(400, 'INVALID_RECOVERY_ID', 'A valid recovery ID is required.');
   const { organizationId } = scope(req);
-  const recovery = await RecoveryCase.findOne({ _id: req.params.recoveryId, organizationId })
+  const recovery = await RecoveryCase.findOne({ _id: recoveryId, organizationId })
     .populate('productId', 'sku name').populate('facilityId', 'facilityCode name')
     .populate('sourceOperationId', 'operationCode operationType status').populate('componentIds', 'componentCode name')
     .populate('recoveryMaterials.materialId', 'materialCode name category unitOfMeasure').lean();
@@ -164,13 +164,15 @@ const materialAssessmentInput = z.object({
 }).strict();
 
 router.patch('/:recoveryId/materials/:lineId', requireOrganizationPermission('product:write'), asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.recoveryId) || !mongoose.isValidObjectId(req.params.lineId)) throw new HttpError(400, 'INVALID_RECOVERY_REFERENCE', 'Valid recovery and material line IDs are required.');
+  const recoveryId = Array.isArray(req.params.recoveryId) ? req.params.recoveryId[0] : req.params.recoveryId;
+  const lineId = Array.isArray(req.params.lineId) ? req.params.lineId[0] : req.params.lineId;
+  if (!recoveryId || !lineId || !mongoose.isValidObjectId(recoveryId) || !mongoose.isValidObjectId(lineId)) throw new HttpError(400, 'INVALID_RECOVERY_REFERENCE', 'Valid recovery and material line IDs are required.');
   const input = materialAssessmentInput.parse(req.body);
   const { organizationId, userId } = scope(req);
   const recovery = await RecoveryCase.findOne({ _id: req.params.recoveryId, organizationId });
   if (!recovery) throw new HttpError(404, 'RECOVERY_NOT_FOUND', 'The recovery case was not found.');
   if (!['assessment','processing'].includes(recovery.status)) throw new HttpError(409, 'RECOVERY_NOT_EDITABLE', 'Material assessments can only change during assessment or processing.');
-  const line = recovery.recoveryMaterials.id(req.params.lineId);
+  const line = recovery.recoveryMaterials.id(lineId);
   if (!line) throw new HttpError(404, 'RECOVERY_MATERIAL_NOT_FOUND', 'The recovered material line was not found.');
   line.contaminationStatus = input.contaminationStatus;
   if (input.qualityGrade !== undefined) line.qualityGrade = input.qualityGrade;
