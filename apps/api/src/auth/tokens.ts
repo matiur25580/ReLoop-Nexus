@@ -10,7 +10,7 @@ export interface AccessClaims {
 export const createAccessToken = (claims: AccessClaims): string => jwt.sign(
   { sid: claims.sessionId },
   env.JWT_ACCESS_SECRET,
-  { subject: claims.userId, expiresIn: env.ACCESS_TOKEN_TTL as SignOptions['expiresIn'], issuer: 'reloop-nexus' },
+  { subject: claims.userId, expiresIn: env.ACCESS_TOKEN_TTL as NonNullable<SignOptions['expiresIn']>, issuer: 'reloop-nexus' },
 );
 
 export const verifyAccessToken = (token: string): AccessClaims => {
