@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1';
 type CaseStatus = 'draft' | 'submitted' | 'in-review' | 'approved' | 'rejected' | 'closed';
@@ -11,6 +11,7 @@ type QualityCase = {
   metrics?: { total: number; passed: number; failed: number; notApplicable: number; pending: number; passRatePercent: number | null };
 };
 type Audit = { _id: string; action: string; occurredAt: string; details: Record<string, unknown> };
+type ProductOption = { _id: string; sku: string; name: string };
 
 async function api<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, { ...init, headers: { ...(init.body ? { 'Content-Type': 'application/json' } : {}), Authorization: `Bearer ${token}`, ...init.headers } });
@@ -30,6 +31,8 @@ const label = (value: string) => value.replaceAll('-', ' ');
 export default function QualityWorkspace({ organizationId, accessToken }: { organizationId: string; accessToken: string }) {
   const root = `/organizations/${organizationId}/quality`;
   const [items, setItems] = useState<QualityCase[]>([]);
+  const [products, setProducts] = useState<ProductOption[]>([]);
+  const [productId, setProductId] = useState('');
   const [selected, setSelected] = useState<QualityCase | null>(null);
   const [audit, setAudit] = useState<Audit[]>([]);
   const [caseCode, setCaseCode] = useState('');
@@ -52,8 +55,11 @@ export default function QualityWorkspace({ organizationId, accessToken }: { orga
   const load = useCallback(async () => {
     setLoading(true); setError('');
     try {
-      const data = await api<{ items: QualityCase[] }>(`${root}/cases?limit=100&page=1`, accessToken);
-      setItems(data.items);
+      const [data, catalog] = await Promise.all([
+        api<{ items: QualityCase[] }>(`${root}/cases?limit=100&page=1`, accessToken),
+        api<{ items: ProductOption[] }>(`/organizations/${organizationId}/catalog/products?limit=100&page=1`, accessToken),
+      ]);
+      setItems(data.items); setProducts(catalog.items);
       if (selected) {
         const fresh = data.items.find(item => item._id === selected._id);
         if (fresh) setSelected(fresh);
@@ -67,19 +73,19 @@ export default function QualityWorkspace({ organizationId, accessToken }: { orga
   const selectCase = async (item: QualityCase) => {
     setSelected(item); setError('');
     try {
-      const data = await api<{ audit: Audit[] }>(`${root}/cases/${item._id}`, accessToken);
-      setAudit(data.audit);
+      const data = await api<{ qualityCase: QualityCase; metrics: QualityCase['metrics']; audit: Audit[] }>(`${root}/cases/${item._id}`, accessToken);
+      setSelected({ ...data.qualityCase, metrics: data.metrics }); setAudit(data.audit);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load case history.'); }
   };
 
-  const createCase = async (event: React.FormEvent<HTMLFormElement>) => {
+  const createCase = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
     try {
       const criteria = criterionLabel.trim() ? [{ code: criterionCode, label: criterionLabel, outcome: 'pending' }] : [];
       const data = await api<{ qualityCase: QualityCase }>(`${root}/cases`, accessToken, {
-        method: 'POST', body: JSON.stringify({ caseCode, caseType, title, severity, standardReference: standardReference || undefined, criteria }),
+        method: 'POST', body: JSON.stringify({ caseCode, caseType, title, severity, standardReference: standardReference || undefined, productId: productId || undefined, criteria }),
       });
-      setCaseCode(''); setTitle(''); setStandardReference(''); setCriterionLabel('');
+      setCaseCode(''); setTitle(''); setStandardReference(''); setCriterionLabel(''); setProductId('');
       setNotice(`Case ${data.qualityCase.caseCode} created.`); await load(); await selectCase(data.qualityCase);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to create case.'); }
     finally { setBusy(false); }
@@ -90,8 +96,8 @@ export default function QualityWorkspace({ organizationId, accessToken }: { orga
     try {
       await api(`${root}/cases/${selected._id}/status`, accessToken, { method: 'PATCH', body: JSON.stringify({ status }) });
       setNotice(`Case moved to ${label(status)}.`); await load();
-      const data = await api<{ qualityCase: QualityCase; audit: Audit[] }>(`${root}/cases/${selected._id}`, accessToken);
-      setSelected(data.qualityCase); setAudit(data.audit);
+      const data = await api<{ qualityCase: QualityCase; metrics: QualityCase['metrics']; audit: Audit[] }>(`${root}/cases/${selected._id}`, accessToken);
+      setSelected({ ...data.qualityCase, metrics: data.metrics }); setAudit(data.audit);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to update case status.'); }
     finally { setBusy(false); }
   };
@@ -102,8 +108,8 @@ export default function QualityWorkspace({ organizationId, accessToken }: { orga
       const criteria = selected.criteria.map(({ code, label: criterion, outcome, notes }) => ({ code, label: criterion, outcome, notes }));
       await api(`${root}/cases/${selected._id}/criteria`, accessToken, { method: 'PATCH', body: JSON.stringify({ criteria }) });
       setNotice('Assessment criteria saved.'); await load();
-      const data = await api<{ qualityCase: QualityCase; audit: Audit[] }>(`${root}/cases/${selected._id}`, accessToken);
-      setSelected(data.qualityCase); setAudit(data.audit);
+      const data = await api<{ qualityCase: QualityCase; metrics: QualityCase['metrics']; audit: Audit[] }>(`${root}/cases/${selected._id}`, accessToken);
+      setSelected({ ...data.qualityCase, metrics: data.metrics }); setAudit(data.audit);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save criteria.'); }
     finally { setBusy(false); }
   };
@@ -117,8 +123,8 @@ export default function QualityWorkspace({ organizationId, accessToken }: { orga
       }) });
       setEvidenceReference(''); setEvidenceFileName(''); setEvidenceHash('');
       setNotice('Evidence reference recorded as unverified metadata.'); await load();
-      const data = await api<{ qualityCase: QualityCase; audit: Audit[] }>(`${root}/cases/${selected._id}`, accessToken);
-      setSelected(data.qualityCase); setAudit(data.audit);
+      const data = await api<{ qualityCase: QualityCase; metrics: QualityCase['metrics']; audit: Audit[] }>(`${root}/cases/${selected._id}`, accessToken);
+      setSelected({ ...data.qualityCase, metrics: data.metrics }); setAudit(data.audit);
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to add evidence reference.'); }
     finally { setBusy(false); }
   };
@@ -130,6 +136,7 @@ export default function QualityWorkspace({ organizationId, accessToken }: { orga
       <label>Case type<select value={caseType} onChange={e => setCaseType(e.target.value as typeof caseType)}><option value="quality-inspection">Quality inspection</option><option value="compliance-assessment">Compliance assessment</option></select></label>
       <label>Title<input required minLength={3} maxLength={180} value={title} onChange={e => setTitle(e.target.value)} placeholder="Incoming materials review" /></label>
       <label>Severity<select value={severity} onChange={e => setSeverity(e.target.value as typeof severity)}>{['low','medium','high','critical'].map(value => <option key={value}>{value}</option>)}</select></label>
+      <label>Linked product<select value={productId} onChange={e => setProductId(e.target.value)}><option value="">No product link</option>{products.map(product => <option key={product._id} value={product._id}>{product.sku} · {product.name}</option>)}</select></label>
       <label>Standard / reference<input maxLength={120} value={standardReference} onChange={e => setStandardReference(e.target.value)} placeholder="Internal SOP / standard ref" /></label>
       <label>First criterion (optional)<input maxLength={240} value={criterionLabel} onChange={e => setCriterionLabel(e.target.value)} placeholder="Material specification verified" /></label>
       <button className="registry-primary" disabled={busy}>{busy ? 'Saving…' : 'Create assurance case'}</button>
