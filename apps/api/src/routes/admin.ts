@@ -34,7 +34,7 @@ const organizationScope = (req: Express.Request) => {
   return { organizationId: new mongoose.Types.ObjectId(id), actorUserId: new mongoose.Types.ObjectId(actorId) };
 };
 
-const integrationInput = z.object({
+const integrationInputBase = z.object({
   name: z.string().trim().min(2).max(120),
   providerType: z.enum(['erp','plm','wms','shipping','recycler','object-storage','webhook','other']),
   externalSystem: z.string().trim().max(120).optional(),
@@ -42,7 +42,8 @@ const integrationInput = z.object({
   secretReference: z.string().trim().min(3).max(180).regex(/^[a-zA-Z0-9_./:-]+$/).optional(),
   scopes: z.array(z.string().trim().min(1).max(80)).max(30).default([]),
   notes: z.string().trim().max(1000).optional(),
-}).strict().superRefine((value, ctx) => {
+}).strict();
+const integrationInput = integrationInputBase.superRefine((value, ctx) => {
   if (value.authenticationMode !== 'none' && !value.secretReference && !['managed-identity','other'].includes(value.authenticationMode)) {
     ctx.addIssue({ code: 'custom', path: ['secretReference'], message: 'A vault reference is required for this authentication mode.' });
   }
@@ -50,7 +51,15 @@ const integrationInput = z.object({
     ctx.addIssue({ code: 'custom', path: ['secretReference'], message: 'A secret reference is not valid when authentication mode is none.' });
   }
 });
-const integrationUpdate = integrationInput.partial().omit({ providerType: true }).strict();
+const integrationUpdateBase = integrationInputBase.partial().omit({ providerType: true }).strict();
+const integrationUpdate = integrationUpdateBase.superRefine((value, ctx) => {
+  if (value.authenticationMode !== undefined && value.authenticationMode !== 'none' && !value.secretReference && !['managed-identity','other'].includes(value.authenticationMode)) {
+    ctx.addIssue({ code: 'custom', path: ['secretReference'], message: 'Provide a vault reference when changing to this authentication mode.' });
+  }
+  if (value.authenticationMode === 'none' && value.secretReference) {
+    ctx.addIssue({ code: 'custom', path: ['secretReference'], message: 'A secret reference is not valid when authentication mode is none.' });
+  }
+});
 const statusInput = z.object({ status: z.enum(['planned','configured','paused','retired']) }).strict();
 const listQuery = z.object({ limit: z.coerce.number().int().min(1).max(100).default(25) });
 
@@ -123,8 +132,8 @@ router.get('/integrations', requireOrganizationPermission('organization:read'), 
   const { organizationId } = organizationScope(req);
   const { limit } = listQuery.parse(req.query);
   const items = await IntegrationConnection.find({ organizationId, status: { $ne: 'retired' } })
-    .select('-secretReference').sort({ updatedAt: -1, _id: -1 }).limit(limit).lean();
-  res.json({ items, limit });
+    .select('+secretReference').sort({ updatedAt: -1, _id: -1 }).limit(limit).lean();
+  res.json({ items: items.map(({ secretReference, ...item }) => ({ ...item, hasSecretReference: Boolean(secretReference) })), limit });
 }));
 
 router.post('/integrations', requireOrganizationPermission('organization:update'), asyncHandler(async (req, res) => {
@@ -132,7 +141,8 @@ router.post('/integrations', requireOrganizationPermission('organization:update'
   const { organizationId, actorUserId } = organizationScope(req);
   const connection = await IntegrationConnection.create({ ...input, organizationId, createdBy: actorUserId, updatedBy: actorUserId });
   await IntegrationAuditEvent.create({ organizationId, integrationId: connection._id, actorUserId, action: 'created', changedFields: Object.keys(input) });
-  res.status(201).json({ integration: connection.toJSON() });
+  const { secretReference, ...safeIntegration } = connection.toObject();
+  res.status(201).json({ integration: { ...safeIntegration, hasSecretReference: Boolean(secretReference) } });
 }));
 
 router.patch('/integrations/:integrationId', requireOrganizationPermission('organization:update'), asyncHandler(async (req, res) => {
@@ -144,10 +154,11 @@ router.patch('/integrations/:integrationId', requireOrganizationPermission('orga
     { _id: req.params.integrationId, organizationId, status: { $ne: 'retired' } },
     { $set: { ...input, updatedBy: actorUserId } },
     { new: true, runValidators: true, strict: 'throw' },
-  ).select('-secretReference');
+  ).select('+secretReference');
   if (!connection) throw new HttpError(404, 'INTEGRATION_NOT_FOUND', 'The integration registration was not found.');
   await IntegrationAuditEvent.create({ organizationId, integrationId: connection._id, actorUserId, action: input.status === 'paused' ? 'paused' : 'updated', changedFields: Object.keys(input) });
-  res.json({ integration: connection });
+  const { secretReference, ...safeIntegration } = connection.toObject();
+  res.json({ integration: { ...safeIntegration, hasSecretReference: Boolean(secretReference) } });
 }));
 
 router.delete('/integrations/:integrationId', requireOrganizationPermission('organization:update'), asyncHandler(async (req, res) => {
