@@ -103,3 +103,23 @@ footer { display: flex; justify-content: space-between; padding: 28px 0 40px; fo
 .lifecycle-event-head time { color:var(--muted); font:10px 'DM Mono',monospace; }
 .lifecycle-event p { margin:6px 0; }
 @media(max-width:650px) { .lifecycle-product-select { align-items:stretch; flex-direction:column; width:100%; } .lifecycle-product-select select { width:100%; } .lifecycle-event-head { align-items:flex-start; flex-direction:column; gap:5px; } }
+
+/* Milestone 6 — versioned digital product passport */
+.passport-token { display:grid; gap:10px; margin:16px 0; padding:16px; border:1px solid rgba(185,237,134,.35); border-radius:10px; background:rgba(185,237,134,.06); overflow-wrap:anywhere; }
+.passport-token strong { color:var(--accent); font:600 12px Manrope,sans-serif; }
+.passport-token code { color:#e8eee8; font:12px 'DM Mono',monospace; }
+.passport-status { display:inline-flex; border:1px solid var(--line); border-radius:99px; padding:5px 9px; color:var(--muted); text-transform:uppercase; font:10px 'DM Mono',monospace; }
+.passport-status.active { color:var(--accent); border-color:rgba(185,237,134,.4); }
+.passport-public { min-height:100vh; padding-bottom:24px; }
+.passport-public-hero { padding:84px 0 58px; border-bottom:1px solid var(--line); }
+.passport-public-hero h1 { max-width:850px; overflow-wrap:anywhere; }
+.passport-public-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:28px 0; }
+.passport-public-grid article { min-width:0; padding:22px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.025); }
+.passport-public-grid h2 { font:600 20px Manrope,sans-serif; }
+.passport-public-grid article > p, .passport-line p { line-height:1.6; }
+.passport-line { padding:12px 0; border-top:1px solid var(--line); }
+.passport-line:first-of-type { border-top:0; }
+.passport-line strong { display:block; font:600 13px Manrope,sans-serif; }
+.passport-line span { color:var(--muted); font:10px 'DM Mono',monospace; }
+.passport-disclosure { padding:16px; border-left:2px solid var(--accent); color:var(--muted); font-size:12px; line-height:1.7; background:rgba(255,255,255,.025); }
+@media(max-width:700px) { .passport-public-grid { grid-template-columns:1fr; } .passport-public-hero { padding:60px 0 40px; } }

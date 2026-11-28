@@ -10,6 +10,7 @@ import { organizationRouter } from './routes/organizations.js';
 import { registryRouter } from './routes/registry.js';
 import { catalogRouter } from './routes/catalog.js';
 import { lifecycleRouter } from './routes/lifecycle.js';
+import { passportRouter, publicPassportRouter } from './routes/passports.js';
 
 const require = createRequire(import.meta.url);
 const pinoHttp = require('pino-http') as (options: { level: string }) => express.RequestHandler;
@@ -27,11 +28,13 @@ app.get('/api/v1/health', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'reloop-nexus-api', timestamp: new Date().toISOString() });
 });
 
+app.use('/api/v1/public/passports', publicPassportRouter);
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/organizations', organizationRouter);
 app.use('/api/v1/organizations/:organizationId', registryRouter);
 app.use('/api/v1/organizations/:organizationId/catalog', catalogRouter);
 app.use('/api/v1/organizations/:organizationId/lifecycle', lifecycleRouter);
+app.use('/api/v1/organizations/:organizationId/passports', passportRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: { code: 'NOT_FOUND', message: 'The requested resource was not found.' } });
