@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { Types } from 'mongoose';
+import { randomBytes } from 'node:crypto';
+import { rateLimit } from 'express-rate-limit';
 import { env } from '../config/env.js';
 import { asyncHandler, HttpError } from '../lib/http.js';
 import { User } from '../models/User.js';
@@ -13,6 +15,8 @@ import { authenticate } from '../middleware/authenticate.js';
 
 export const authRouter = Router();
 const refreshCookie = 'reloop_refresh';
+const authRateLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
+authRouter.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
 
 const cookieOptions = () => ({
   httpOnly: true,
@@ -35,7 +39,7 @@ const safeUser = (user: { _id: Types.ObjectId; email: string; fullName: string }
   id: String(user._id), email: user.email, fullName: user.fullName,
 });
 
-authRouter.post('/register', asyncHandler(async (req, res) => {
+authRouter.post('/register', authRateLimit, asyncHandler(async (req, res) => {
   const input = registerSchema.parse(req.body);
   const existing = await User.exists({ email: input.email });
   if (existing) throw new HttpError(409, 'EMAIL_ALREADY_REGISTERED', 'An account with this email already exists.');
@@ -49,7 +53,7 @@ authRouter.post('/register', asyncHandler(async (req, res) => {
     userId = user._id;
     const slugBase = input.organizationName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'workspace';
     const organization = await Organization.create({
-      name: input.organizationName, slug: `${slugBase}-${createRefreshToken().slice(0, 6).toLowerCase()}`, createdBy: user._id,
+      name: input.organizationName, slug: `${slugBase}-${randomBytes(4).toString('hex')}`, createdBy: user._id,
     });
     organizationId = organization._id;
     await Membership.create({ userId: user._id, organizationId: organization._id, role: 'owner', status: 'active' });
@@ -70,7 +74,7 @@ authRouter.post('/register', asyncHandler(async (req, res) => {
   }
 }));
 
-authRouter.post('/login', asyncHandler(async (req, res) => {
+authRouter.post('/login', authRateLimit, asyncHandler(async (req, res) => {
   const input = loginSchema.parse(req.body);
   const user = await User.findOne({ email: input.email }).select('+passwordHash');
   if (!user || user.status !== 'active' || !(await verifyPassword(input.password, user.passwordHash))) {
