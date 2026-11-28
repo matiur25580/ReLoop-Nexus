@@ -1,19 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { z } from 'zod';
+import { facilityInput, supplierInput } from '../routes/registry.js';
 
-const supplierCode = z.string().trim().min(2).max(40).regex(/^[a-zA-Z0-9_-]+$/);
-const coordinatePair = z.object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) });
-describe('supplier and facility boundary validation', () => {
-  it('accepts bounded human-readable supplier codes', () => {
-    expect(supplierCode.parse('SUP-001')).toBe('SUP-001');
+describe('supplier and facility request validation', () => {
+  it('accepts a valid supplier payload', () => {
+    expect(supplierInput.parse({ supplierCode: 'SUP-001', name: 'Northwind Components', category: 'manufacturer' }).supplierCode).toBe('SUP-001');
   });
-  it('rejects unsafe supplier codes', () => {
-    expect(() => supplierCode.parse('../tenant')).toThrow();
+  it('rejects unsafe supplier codes and unknown fields', () => {
+    expect(() => supplierInput.parse({ supplierCode: '../tenant', name: 'Bad Supplier', category: 'manufacturer' })).toThrow();
+    expect(() => supplierInput.parse({ supplierCode: 'SUP-002', name: 'Supplier', category: 'manufacturer', organizationId: 'attacker-controlled' })).toThrow();
   });
-  it('rejects out-of-range coordinates', () => {
-    expect(() => coordinatePair.parse({ latitude: 91, longitude: 0 })).toThrow();
+  it('accepts valid facility coordinates as a pair', () => {
+    expect(facilityInput.parse({ facilityCode: 'FAC-001', name: 'Plant One', facilityType: 'manufacturing', country: 'IN', latitude: 22.57, longitude: 88.36 }).latitude).toBe(22.57);
   });
-  it('rejects incomplete coordinate pairs', () => {
-    expect(() => coordinatePair.parse({ latitude: 12 })).toThrow();
+  it('rejects out-of-range and incomplete coordinates', () => {
+    expect(() => facilityInput.parse({ facilityCode: 'FAC-002', name: 'Plant Two', facilityType: 'manufacturing', country: 'IN', latitude: 91, longitude: 0 })).toThrow();
+    expect(() => facilityInput.parse({ facilityCode: 'FAC-003', name: 'Plant Three', facilityType: 'manufacturing', country: 'IN', latitude: 22 })).toThrow();
+  });
+  it('rejects malformed supplier references', () => {
+    expect(() => facilityInput.parse({ facilityCode: 'FAC-004', name: 'Plant Four', facilityType: 'manufacturing', country: 'IN', supplierId: 'not-an-object-id' })).toThrow();
   });
 });
