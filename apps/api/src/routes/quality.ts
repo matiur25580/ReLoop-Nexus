@@ -17,6 +17,10 @@ const criterionInput = z.object({
   outcome: z.enum(['pending', 'pass', 'fail', 'not-applicable']).optional(),
   notes: z.string().trim().max(1000).optional(),
 }).strict();
+const criteriaInput = z.array(criterionInput).max(100).superRefine((items, ctx) => {
+  const codes = items.map((item) => item.code.toUpperCase());
+  if (new Set(codes).size !== codes.length) ctx.addIssue({ code: 'custom', message: 'Criterion codes must be unique within a case.' });
+});
 
 export const qualityCaseInput = z.object({
   caseCode: z.string().trim().min(2).max(50).regex(/^[a-zA-Z0-9_-]+$/),
@@ -28,11 +32,11 @@ export const qualityCaseInput = z.object({
   supplierId: objectId.optional(),
   facilityId: objectId.optional(),
   standardReference: z.string().trim().max(120).optional(),
-  criteria: z.array(criterionInput).max(100).optional(),
+  criteria: criteriaInput.optional(),
 }).strict();
 
 export const evidenceReferenceInput = z.object({
-  reference: z.string().trim().min(4).max(180).regex(/^[a-zA-Z0-9][a-zA-Z0-9/_:-]*$/, 'Use an opaque storage reference, not a URL.'),
+  reference: z.string().trim().min(4).max(180).regex(/^[a-zA-Z0-9][a-zA-Z0-9/_:-]*$/).refine((value) => !value.includes('://') && !/^https?/i.test(value), 'Use an opaque storage reference, not a URL.'),
   fileName: z.string().trim().min(1).max(180),
   mediaType: z.enum(['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'text/plain', 'application/json']),
   sizeBytes: z.number().int().min(1).max(25 * 1024 * 1024),
@@ -49,6 +53,11 @@ export const nextQualityStatus = (current: string, next: string): boolean => ({
   rejected: ['closed'],
   closed: [],
 } as Record<string, string[]>)[current]?.includes(next) ?? false;
+
+export const criteriaCanBeApproved = (criteria: Array<{ outcome: string }>) => {
+  const metrics = summarizeCriteria(criteria);
+  return metrics.total > 0 && metrics.passed > 0 && metrics.failed === 0 && metrics.pending === 0;
+};
 
 export const summarizeCriteria = (criteria: Array<{ outcome: string }>) => {
   const passed = criteria.filter((item) => item.outcome === 'pass').length;
@@ -128,8 +137,7 @@ router.patch('/cases/:caseId/status', requireOrganizationPermission('product:wri
   if (!item) throw new HttpError(404, 'QUALITY_CASE_NOT_FOUND', 'The quality or compliance case was not found.');
   if (!nextQualityStatus(item.status, status)) throw new HttpError(409, 'INVALID_QUALITY_TRANSITION', `Cannot transition a case from ${item.status} to ${status}.`);
   if (status === 'approved') {
-    const metrics = summarizeCriteria(item.criteria);
-    if (metrics.total === 0 || metrics.failed > 0 || metrics.pending > 0) throw new HttpError(409, 'CRITERIA_NOT_APPROVABLE', 'Approval requires at least one criterion and no failed or pending criteria.');
+    if (!criteriaCanBeApproved(item.criteria)) throw new HttpError(409, 'CRITERIA_NOT_APPROVABLE', 'Approval requires at least one passing criterion and no failed or pending criteria.');
   }
   item.status = status;
   item.updatedBy = userId;
@@ -144,7 +152,7 @@ router.patch('/cases/:caseId/status', requireOrganizationPermission('product:wri
 
 router.patch('/cases/:caseId/criteria', requireOrganizationPermission('product:write'), asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.caseId)) throw new HttpError(400, 'INVALID_CASE_ID', 'A valid case ID is required.');
-  const criteria = z.array(criterionInput).min(1).max(100).parse(req.body.criteria);
+  const criteria = criteriaInput.min(1).parse(req.body.criteria);
   const { organizationId, userId } = context(req);
   const item = await QualityCase.findOne({ _id: req.params.caseId, organizationId });
   if (!item) throw new HttpError(404, 'QUALITY_CASE_NOT_FOUND', 'The quality or compliance case was not found.');
