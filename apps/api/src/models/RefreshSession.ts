@@ -1,4 +1,4 @@
-import { model, models, Schema } from 'mongoose';
+import { model, Schema } from 'mongoose';
 
 const refreshSessionSchema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -11,4 +11,4 @@ const refreshSessionSchema = new Schema({
 refreshSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 refreshSessionSchema.index({ userId: 1, revokedAt: 1 });
 
-export const RefreshSession = models.RefreshSession ?? model('RefreshSession', refreshSessionSchema);
+export const RefreshSession = model('RefreshSession', refreshSessionSchema);
