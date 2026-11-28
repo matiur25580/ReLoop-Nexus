@@ -1,4 +1,4 @@
-import { model, models, Schema } from 'mongoose';
+import { model, Schema } from 'mongoose';
 
 const membershipSchema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
@@ -10,4 +10,4 @@ const membershipSchema = new Schema({
 membershipSchema.index({ userId: 1, organizationId: 1 }, { unique: true });
 membershipSchema.index({ organizationId: 1, role: 1, status: 1 });
 
-export const Membership = models.Membership ?? model('Membership', membershipSchema);
+export const Membership = model('Membership', membershipSchema);
