@@ -19,16 +19,16 @@ export const materialInput = z.object({
   recycledContentPercent: z.number().min(0).max(100).optional(), renewableContentPercent: z.number().min(0).max(100).optional(),
   densityKgM3: z.number().positive().optional(),
   unitOfMeasure: z.enum(['kg','g','tonne','litre','m2','m3','piece']),
-  regulatoryReferences: z.array(z.string().trim().min(1).max(120)).max(30).optional(),
+  regulatoryReferences: z.array(z.string().trim().min(1).max(120)).max(30).optional(), status: z.enum(['active','under-review','inactive']).optional(),
 }).strict();
 export const componentInput = z.object({
   componentCode: code, name: z.string().trim().min(2).max(160), description: z.string().trim().max(2000).optional(),
   category: z.enum(['mechanical','electrical','packaging','structural','textile','chemical','other']),
-  materialId: id, supplierId: id.optional(), massGrams: z.number().positive().optional(),
+  materialId: id, supplierId: id.optional(), massGrams: z.number().positive().optional(), status: z.enum(['active','under-review','inactive']).optional(),
 }).strict();
 export const productInput = z.object({
   sku: code, name: z.string().trim().min(2).max(180), description: z.string().trim().max(3000).optional(),
-  productType: z.enum(['consumer','industrial','packaging','electronic','textile','other']),
+  productType: z.enum(['consumer','industrial','packaging','electronic','textile','other']), lifecycleStatus: z.enum(['draft','design','active','discontinued']).optional(),
   brand: z.string().trim().max(120).optional(), modelNumber: z.string().trim().max(100).optional(),
   components: z.array(z.object({ componentId: id, quantity: z.number().positive(), unitOfMeasure: z.enum(['piece','kg','g','metre','litre','set']) }).strict()).max(500).optional(),
   supplierIds: z.array(id).max(100).optional(),
@@ -76,6 +76,21 @@ router.patch('/materials/:materialId', requireOrganizationPermission('product:wr
   await CatalogAuditEvent.create({organizationId,actorUserId:userId,entityType:'material',entityId:material._id,action:'updated',changedFields:Object.keys(input)});
   res.json({material});
 }));
+
+router.get('/materials/:materialId', requireOrganizationPermission('product:read'), asyncHandler(async(req,res)=>{
+  if(!mongoose.isValidObjectId(req.params.materialId)) throw new HttpError(400,'INVALID_MATERIAL_ID','A valid material ID is required.');
+  const {organizationId}=context(req); const material=await Material.findOne({_id:req.params.materialId,organizationId}).lean();
+  if(!material) throw new HttpError(404,'MATERIAL_NOT_FOUND','The material was not found.');
+  res.json({material});
+}));
+router.delete('/materials/:materialId', requireOrganizationPermission('product:write'), asyncHandler(async(req,res)=>{
+  if(!mongoose.isValidObjectId(req.params.materialId)) throw new HttpError(400,'INVALID_MATERIAL_ID','A valid material ID is required.');
+  const {organizationId,userId}=context(req); const material=await Material.findOneAndUpdate({_id:req.params.materialId,organizationId},{$set:{status:'inactive',updatedBy:userId}},{new:true});
+  if(!material) throw new HttpError(404,'MATERIAL_NOT_FOUND','The material was not found.');
+  await CatalogAuditEvent.create({organizationId,actorUserId:userId,entityType:'material',entityId:material._id,action:'archived',changedFields:['status']});
+  res.status(204).end();
+}));
+
 router.get('/components', requireOrganizationPermission('product:read'), asyncHandler(async(req,res)=>list(Component,req,res,['name','componentCode'],'category')));
 router.post('/components', requireOrganizationPermission('product:write'), asyncHandler(async(req,res)=>{
   const input=componentInput.parse(req.body); const {organizationId,userId}=context(req);
@@ -85,6 +100,33 @@ router.post('/components', requireOrganizationPermission('product:write'), async
   await CatalogAuditEvent.create({organizationId,actorUserId:userId,entityType:'component',entityId:component._id,action:'created',changedFields:Object.keys(input)});
   res.status(201).json({component});
 }));
+
+router.get('/components/:componentId', requireOrganizationPermission('product:read'), asyncHandler(async(req,res)=>{
+  if(!mongoose.isValidObjectId(req.params.componentId)) throw new HttpError(400,'INVALID_COMPONENT_ID','A valid component ID is required.');
+  const {organizationId}=context(req); const component=await Component.findOne({_id:req.params.componentId,organizationId}).populate('materialId','materialCode name category').populate('supplierId','supplierCode name').lean();
+  if(!component) throw new HttpError(404,'COMPONENT_NOT_FOUND','The component was not found.');
+  res.json({component});
+}));
+router.patch('/components/:componentId', requireOrganizationPermission('product:write'), asyncHandler(async(req,res)=>{
+  if(!mongoose.isValidObjectId(req.params.componentId)) throw new HttpError(400,'INVALID_COMPONENT_ID','A valid component ID is required.');
+  const input=componentInput.partial().omit({componentCode:true}).parse(req.body);
+  if(!Object.keys(input).length) throw new HttpError(400,'EMPTY_UPDATE','At least one mutable field is required.');
+  const {organizationId,userId}=context(req);
+  if(input.materialId && !await Material.exists({_id:input.materialId,organizationId})) throw new HttpError(400,'INVALID_MATERIAL_REFERENCE','The material must belong to the active organization.');
+  if(input.supplierId && !await Supplier.exists({_id:input.supplierId,organizationId})) throw new HttpError(400,'INVALID_SUPPLIER_REFERENCE','The supplier must belong to the active organization.');
+  const component=await Component.findOneAndUpdate({_id:req.params.componentId,organizationId},{$set:{...input,updatedBy:userId}},{new:true,runValidators:true,strict:'throw'});
+  if(!component) throw new HttpError(404,'COMPONENT_NOT_FOUND','The component was not found.');
+  await CatalogAuditEvent.create({organizationId,actorUserId:userId,entityType:'component',entityId:component._id,action:'updated',changedFields:Object.keys(input)});
+  res.json({component});
+}));
+router.delete('/components/:componentId', requireOrganizationPermission('product:write'), asyncHandler(async(req,res)=>{
+  if(!mongoose.isValidObjectId(req.params.componentId)) throw new HttpError(400,'INVALID_COMPONENT_ID','A valid component ID is required.');
+  const {organizationId,userId}=context(req); const component=await Component.findOneAndUpdate({_id:req.params.componentId,organizationId},{$set:{status:'inactive',updatedBy:userId}},{new:true});
+  if(!component) throw new HttpError(404,'COMPONENT_NOT_FOUND','The component was not found.');
+  await CatalogAuditEvent.create({organizationId,actorUserId:userId,entityType:'component',entityId:component._id,action:'archived',changedFields:['status']});
+  res.status(204).end();
+}));
+
 router.get('/products', requireOrganizationPermission('product:read'), asyncHandler(async(req,res)=>list(Product,req,res,['name','sku','modelNumber'],'productType','lifecycleStatus')));
 router.post('/products', requireOrganizationPermission('product:write'), asyncHandler(async(req,res)=>{
   const input=productInput.parse(req.body); const {organizationId,userId}=context(req);
