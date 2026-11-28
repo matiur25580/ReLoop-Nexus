@@ -27,3 +27,40 @@ h1 em { color: var(--accent); font-style: normal; }
 footer { display: flex; justify-content: space-between; padding: 28px 0 40px; font-size: 9px; }
 .footer-muted { color: #62786d; }
 @media (max-width:700px) { .shell { width: min(100% - 36px,560px); } .nav-label { display:none; } .hero { padding:82px 0 68px; } h1 { letter-spacing:-3px; } .capabilities { grid-template-columns:1fr; } .capability, .capability + .capability { padding:24px 0; border-left:0; } .capability + .capability { border-top:1px solid var(--line); } .capability h2 { margin-top:16px; } footer { gap:18px; flex-direction:column; } }
+
+/* Milestone 2 — identity and organization workspace */
+.auth-shell, .workspace-shell { width: min(1180px, calc(100% - 64px)); min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; }
+.auth-nav, .workspace-nav { height: 88px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.auth-layout { flex: 1; display: grid; grid-template-columns: minmax(0,1fr) 420px; gap: 64px; align-items: center; padding: 54px 0 76px; }
+.auth-intro h1 { font: 600 clamp(42px,5vw,66px)/1.08 Manrope,sans-serif; letter-spacing: -3px; margin: 24px 0; }
+.auth-intro h1 em, .workspace-heading em { color: var(--accent); font-style: normal; }
+.auth-card { border: 1px solid var(--line); background: rgba(255,255,255,.035); border-radius: 18px; padding: 28px; box-shadow: 0 24px 80px rgba(0,0,0,.16); }
+.auth-tabs { display: flex; border-bottom: 1px solid var(--line); margin: -4px 0 26px; }
+.auth-tabs button, .text-button { border: 0; background: transparent; color: var(--muted); padding: 12px 14px; cursor: pointer; font: 600 13px 'DM Sans',sans-serif; }
+.auth-tabs button.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+.auth-card h2, .org-section h2, .org-detail h2 { font: 600 24px Manrope,sans-serif; margin: 0 0 8px; }
+.muted { color: var(--muted); font-size: 13px; line-height: 1.65; }
+.auth-card label { display: block; color: #d9e3dc; font-size: 12px; margin-top: 18px; }
+.auth-card input { display: block; width: 100%; margin-top: 8px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 8px; color: #f0f5f0; background: rgba(0,0,0,.16); font: 14px 'DM Sans',sans-serif; outline: none; }
+.auth-card input:focus { border-color: var(--accent); }
+.field-hint, .auth-footnote { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.submit-button { width: 100%; margin-top: 22px; border: 0; border-radius: 8px; padding: 13px; color: #10251f; background: var(--accent); font: 700 13px 'DM Sans',sans-serif; cursor: pointer; }
+.submit-button:disabled { opacity: .6; cursor: wait; }
+.form-error { color: #ffb4a8; background: rgba(255,100,80,.09); border: 1px solid rgba(255,140,120,.25); padding: 10px 12px; border-radius: 8px; font-size: 12px; }
+.auth-footnote { margin: 18px 0 0; }
+.workspace-nav .user-menu { display: flex; align-items: center; gap: 18px; color: var(--muted); font-size: 13px; }
+.workspace-content { flex: 1; padding: 78px 0 90px; }
+.workspace-heading { margin: 24px 0 12px; font: 600 clamp(46px,6vw,72px)/1.08 Manrope,sans-serif; letter-spacing: -4px; }
+.org-section { margin-top: 54px; border-top: 1px solid var(--line); padding-top: 28px; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.section-heading span { color: var(--muted); font: 11px 'DM Mono',monospace; }
+.org-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap: 14px; }
+.org-card { text-align: left; display: flex; flex-direction: column; gap: 8px; min-height: 150px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; color: #e8eee8; background: rgba(255,255,255,.035); cursor: pointer; }
+.org-card:hover { border-color: rgba(185,237,134,.65); transform: translateY(-2px); }
+.org-icon { color: var(--accent); font-size: 20px; }
+.org-card strong { font: 600 16px Manrope,sans-serif; }
+.role-pill { display: inline-flex; width: fit-content; padding: 5px 9px; border-radius: 99px; background: rgba(185,237,134,.1); color: var(--accent); text-transform: uppercase; letter-spacing: .8px; font: 10px 'DM Mono',monospace; }
+.org-detail { margin-top: 40px; padding: 26px; border: 1px solid var(--line); border-radius: 14px; }
+.org-detail h2 { margin-top: 16px; font-size: 28px; }
+@media (max-width:850px) { .auth-layout { grid-template-columns: 1fr; gap: 34px; } .auth-intro h1 { font-size: clamp(40px,8vw,60px); } .auth-card { max-width: 520px; width: 100%; } }
+@media (max-width:600px) { .auth-shell,.workspace-shell { width: calc(100% - 36px); } .auth-nav .nav-label { display:none; } .auth-layout { padding: 46px 0 60px; } .auth-card { padding: 22px; } .workspace-content { padding: 54px 0; } .workspace-nav .user-menu { gap: 8px; flex-direction: column; align-items: flex-end; } .workspace-heading { letter-spacing: -2px; } }
