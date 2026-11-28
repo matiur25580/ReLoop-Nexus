@@ -7,7 +7,7 @@ describe('quality and compliance case validation', () => {
       caseCode: 'QA-001', caseType: 'quality-inspection', title: 'Incoming component inspection',
       criteria: [{ code: 'DIM-01', label: 'Dimensions within tolerance', outcome: 'pass' }],
     });
-    expect(parsed.criteria?.[0].outcome).toBe('pass');
+    expect(parsed.criteria?.[0]?.outcome).toBe('pass');
   });
 
   it('rejects untrusted tenant fields and invalid references', () => {
