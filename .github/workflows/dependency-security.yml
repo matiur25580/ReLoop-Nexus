@@ -23,6 +23,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Upgrade npm CLI
+        run: npm install --global npm@11
+
       # The repository currently has no committed lockfile. Generate a temporary
       # workspace lockfile for this run, then audit the exact resolved tree.
       - name: Install dependencies and generate workspace lockfile
