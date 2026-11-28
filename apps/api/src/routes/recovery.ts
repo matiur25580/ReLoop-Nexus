@@ -122,7 +122,8 @@ router.post('/', requireOrganizationPermission('product:write'), asyncHandler(as
 }));
 
 router.get('/:recoveryId', requireOrganizationPermission('product:read'), asyncHandler(async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.recoveryId)) throw new HttpError(400, 'INVALID_RECOVERY_ID', 'A valid recovery ID is required.');
+  const recoveryId = req.params.recoveryId;
+  if (!recoveryId || !mongoose.isValidObjectId(recoveryId)) throw new HttpError(400, 'INVALID_RECOVERY_ID', 'A valid recovery ID is required.');
   const { organizationId } = scope(req);
   const recovery = await RecoveryCase.findOne({ _id: recoveryId, organizationId })
     .populate('productId', 'sku name').populate('facilityId', 'facilityCode name')
