@@ -150,12 +150,18 @@ router.patch('/integrations/:integrationId', requireOrganizationPermission('orga
   const input = integrationUpdate.parse(req.body);
   if (!Object.keys(input).length) throw new HttpError(400, 'EMPTY_UPDATE', 'At least one mutable field is required.');
   const { organizationId, actorUserId } = organizationScope(req);
-  const connection = await IntegrationConnection.findOneAndUpdate(
-    { _id: req.params.integrationId, organizationId, status: { $ne: 'retired' } },
-    { $set: { ...input, updatedBy: actorUserId } },
-    { new: true, runValidators: true, strict: 'throw' },
-  ).select('+secretReference');
+  const connection = await IntegrationConnection.findOne({ _id: req.params.integrationId, organizationId, status: { $ne: 'retired' } }).select('+secretReference');
   if (!connection) throw new HttpError(404, 'INTEGRATION_NOT_FOUND', 'The integration registration was not found.');
+  const nextAuthenticationMode = input.authenticationMode ?? connection.authenticationMode;
+  const nextSecretReference = input.secretReference ?? connection.secretReference;
+  if (['api-key-reference','oauth-reference'].includes(nextAuthenticationMode) && !nextSecretReference) {
+    throw new HttpError(400, 'VAULT_REFERENCE_REQUIRED', 'A vault reference is required for the selected authentication mode.');
+  }
+  if (nextAuthenticationMode === 'none' && nextSecretReference) {
+    throw new HttpError(400, 'UNEXPECTED_VAULT_REFERENCE', 'Remove the vault reference before disabling authentication.');
+  }
+  Object.assign(connection, input, { updatedBy: actorUserId });
+  await connection.save();
   await IntegrationAuditEvent.create({ organizationId, integrationId: connection._id, actorUserId, action: input.status === 'paused' ? 'paused' : 'updated', changedFields: Object.keys(input) });
   const { secretReference, ...safeIntegration } = connection.toObject();
   res.json({ integration: { ...safeIntegration, hasSecretReference: Boolean(secretReference) } });
