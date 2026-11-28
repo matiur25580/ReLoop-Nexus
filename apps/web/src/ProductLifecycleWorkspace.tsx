@@ -45,7 +45,7 @@ export default function ProductLifecycleWorkspace({ organizationId, accessToken 
         request<{ items: ComponentItem[] }>(`${root}/catalog/components?limit=100&page=1&sort=name&order=asc`, accessToken),
       ]);
       setProducts(p.items); setComponents(c.items);
-      if (!selectedProductId && p.items.length) setSelectedProductId(p.items[0]._id);
+      if (!selectedProductId && p.items.length) setSelectedProductId(p.items[0]?._id ?? '');
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load products.'); }
   }, [accessToken, root, selectedProductId]);
 
