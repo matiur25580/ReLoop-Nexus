@@ -1,6 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import RegistryWorkspace from './RegistryWorkspace';
 import CatalogWorkspace from './CatalogWorkspace';
+import ProductLifecycleWorkspace from './ProductLifecycleWorkspace';
+import DigitalPassportWorkspace, { PublicPassportPage } from './DigitalPassportWorkspace';
+import QualityWorkspace from './QualityWorkspace';
+import OperationsWorkspace from './OperationsWorkspace';
+import RecoveryWorkspace from './RecoveryWorkspace';
+import SustainabilityWorkspace from './SustainabilityWorkspace';
+import AdminWorkspace from './AdminWorkspace';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1';
 type User = { id: string; email: string; fullName: string };
@@ -108,11 +115,15 @@ export default function App() {
       });
       if (!response.ok) throw new Error(await readError(response));
       const data = await response.json() as { organization: Organization };
-      setSelectedOrganization(data.organization);
+      setSelectedOrganization({ ...data.organization, role: organization.role });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to open workspace.');
     }
   };
+
+  const publicPassportMatch = window.location.pathname.match(/^\/passport\/([^/]+)$/);
+  const publicPassportToken = publicPassportMatch?.[1];
+  if (publicPassportToken) return <PublicPassportPage token={decodeURIComponent(publicPassportToken)} />;
 
   if (booting) return <main className="auth-shell"><div className="auth-card"><span className="brand-mark">R</span><p className="muted">Restoring your secure session…</p></div></main>;
 
@@ -136,6 +147,13 @@ export default function App() {
             <span className="role-pill">{selectedOrganization.role}</span>
             <RegistryWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
             <CatalogWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <ProductLifecycleWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <DigitalPassportWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <QualityWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <OperationsWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <RecoveryWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <SustainabilityWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} />
+            <AdminWorkspace organizationId={selectedOrganization.id} accessToken={accessToken} canManage={['owner','admin'].includes(selectedOrganization.role)} />
           </section>
         ) : (
           <section className="org-section">
