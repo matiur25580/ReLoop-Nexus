@@ -16,7 +16,7 @@ As of November 29, 2026:
 - **M4 — Materials, components and product catalog:** integrated into `main`.
 - **M5–M11 — Lifecycle genealogy, Digital Product Passport, quality/compliance evidence, distribution/service/returns, recovery/recycling, sustainability intelligence, analytics and integration governance:** developed in a stacked feature chain and currently proposed in [open draft PR #14](https://github.com/matiur25580/ReLoop-Nexus/pull/14). These milestones are **not yet integrated into `main`**.
 
-The repository's current default branch is the M1–M4 baseline. PR #14 is based on `main` and contains the M5–M11 chain; its component milestone PRs were previously merged into their feature-branch parents, not into `main`. Keep this distinction when evaluating the project.
+The repository's current default branch contains the M1–M11 implementation. PR #14 integrated the lifecycle and circularity feature chain into `main`; its component milestone PRs had previously been merged into their feature-branch parents before the integration PR was merged.
 
 ## Product goals
 
@@ -179,13 +179,13 @@ All routes use the `/api/v1` prefix.
 
 Tenant-owned endpoints require a valid bearer access token and active organization membership. The server resolves the organization context and scopes data access; the URL's organization ID is never trusted by itself.
 
-## M5–M11 feature chain — open draft PR #14
+## M5–M11 feature chain — merged into main via PR #14
 
-[PR #14: Milestones 5–11 — circular product lifecycle and analytics](https://github.com/matiur25580/ReLoop-Nexus/pull/14) contains the following stacked feature work. Its branch CI and dependency-security workflows have reported success for head `5a1a13a`, but the PR remains draft and the features are not on `main`.
+[PR #14: Milestones 5–11 — circular product lifecycle and analytics](https://github.com/matiur25580/ReLoop-Nexus/pull/14) integrated the following feature work into `main`. See the merged PR for the complete change history and validation evidence.
 
 | Milestone | Proposed capability | Status |
 | --- | --- | --- |
-| M5 | Product lifecycle event ledger and component genealogy | In open draft PR #14 |
+| M5 | Product lifecycle event ledger and component genealogy | Implemented on main via merged PR #14 |
 | M6 | Versioned Digital Product Passport snapshots and public token verification/revocation | In open draft PR #14 |
 | M7 | Quality/compliance cases, criteria review, evidence-reference metadata and audit | In open draft PR #14 |
 | M8 | Shipment, service/repair, returns and operational status transitions | In open draft PR #14 |
@@ -297,7 +297,7 @@ Further M5–M11 architecture notes are present in the open draft PR #14 and sho
 
 ## Contributing
 
-The project uses dependency-ordered milestone branches and pull requests. M1–M4 are integrated on `main`; M5–M11 remain in open draft PR #14. Keep later milestones stacked on their correct dependency branch, update architecture docs with implementation changes, and verify tenant isolation and exact-head CI before integration.
+The project uses dependency-ordered milestone branches and pull requests. M1–M11 are integrated on `main`. Keep future milestones stacked on the correct dependency branch, update architecture docs with implementation changes, and verify tenant isolation and exact-head CI before integration.
 
 ## License
 
